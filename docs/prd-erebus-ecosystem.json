@@ -1,0 +1,336 @@
+{
+  "meta": {
+    "product": "Erebus",
+    "feature": "Ecossistema Erebus (erebus-api, erebus-app, erebus-engine)",
+    "prd_owner": "Pedro Paixão",
+    "version": "1.0"
+  },
+  "context": {
+    "summary": "Erebus é um ecossistema novo criado para entregar um motor de jogos multiplataforma (erebus-engine) baseado nas regras do Sistema Daemon, RPG brasileiro criado por Marcelo Del Debbio, cujo diferencial é ser classless: personagens são construídos a partir da combinação livre de perícias, aprimoramentos e características, em vez de classes fixas, oferecendo flexibilidade que a maioria dos RPGs digitais baseados em classe (Chrono Trigger, Final Fantasy, MMORPGs, Albion) não oferece. A iniciativa será entregue em duas fases: Fase 1 constrói um serviço de consulta (erebus-api) e uma aplicação cliente (erebus-app) expondo um catálogo comum de armas, perícias, magias e aprimoramentos; Fase 2 constrói o erebus-engine em si, começando com ferramentas que permitem aos usuários testar os cálculos de regras do motor. O motor será disponibilizado gratuitamente para a comunidade, enquanto o objetivo de negócio de longo prazo é licenciar e distribuir outros produtos construídos sobre ele.",
+    "target_audience": [
+      "Mestres e jogadores do Sistema Daemon",
+      "Desenvolvedores de jogos que queiram integrar a engine em seus próprios jogos (Unity, Unreal Engine, Roblox Studio, Web, entre outros)"
+    ],
+    "key_use_cases": [
+      "Consultar dados de catálogo (armas, perícias, magias, aprimoramentos) durante uma sessão de RPG do Daemon",
+      "Executar cálculos de conversão de atributos e simulações de regras para validar a engine",
+      "Integrar a engine em projetos de jogos externos através de uma interface agnóstica de plataforma"
+    ],
+    "deployment_context": {
+      "type": "new_system",
+      "description": "Sistema novo (greenfield, v0.0.0): três repositórios novos, erebus-api, erebus-app e erebus-engine, sem sistema de produção anterior para integrar"
+    },
+    "problems": [
+      {
+        "description": "A maioria dos RPGs digitais e dos designers de jogos está fortemente ancorada em sistemas de personagem baseados em classe, o que limita a flexibilidade que o design classless do Sistema Daemon poderia oferecer ao desenvolvimento de jogos (hipótese)",
+        "impact": "Menos desenvolvedores consideram usar o sistema",
+        "priority": "high"
+      },
+      {
+        "description": "Não existe ainda uma base quantitativa de tempo ou custo perdido consultando regras manualmente; a motivação vem da necessidade pessoal do responsável para jogos futuros e de conversas informais com colegas designers (hipótese)",
+        "impact": "Impacto incerto sem medição",
+        "priority": "medium"
+      },
+      {
+        "description": "Tentativas anteriores de construir uma solução semelhante fracassaram por motivos não detalhados, motivando esta nova iniciativa greenfield",
+        "impact": "Esforço anterior perdido, reforçando a necessidade de uma abordagem do zero",
+        "priority": "medium"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "goal": "Disponibilizar o catálogo de regras do Daemon para consulta (Fase 1)",
+      "metric": "Percentual do catálogo oficial (armas, perícias, magias, aprimoramentos) cadastrado na API",
+      "target": "100% dos itens do livro base (hipótese)"
+    },
+    {
+      "goal": "Respostas rápidas de catálogo e simulação (Fase 1 e 2)",
+      "metric": "Tempo de resposta",
+      "target": "p95 menor que 150 ms (hipótese)"
+    },
+    {
+      "goal": "Cobertura completa das regras oficiais na engine, incluindo conversão de atributos (Fase 2)",
+      "metric": "Percentual de regras oficiais e cálculos (Y = K x 2^(Atributo / 6)) cobertos por testes automatizados",
+      "target": "100% das regras oficiais e cálculos"
+    }
+  ],
+  "scope": {
+    "in_scope": [
+      "API de consulta (erebus-api) ao catálogo do Daemon: armas, perícias, magias, aprimoramentos",
+      "Aplicação cliente (erebus-app) para navegação e consulta do catálogo",
+      "erebus-engine em C++, arquitetura hexagonal, agnóstica de qualquer engine de jogos externa, comunicando-se através de interfaces",
+      "Integração engine-API via WebSocket",
+      "Ampla cobertura de testes em ambas as frentes, seguindo a Pirâmide de Testes de Martin Fowler"
+    ],
+    "out_of_scope": [
+      "Integrações entre erebus-engine e engines/plataformas externas (Unity, Unreal, Roblox, entre outras), planejadas para fases posteriores ao MVP",
+      "Criação e edição de personagens dentro do erebus-app na Fase 1 (apenas navegação do catálogo)",
+      "Licenciamento e monetização de produtos construídos sobre a engine"
+    ]
+  },
+  "functional_requirements": [
+    {
+      "id": "FR-001",
+      "name": "Consulta de catálogo via API",
+      "description": "Permite que o cliente (erebus-app) consulte listas completas ou itens específicos do catálogo do Daemon (armas, perícias, magias, aprimoramentos) através de requisições GET ao erebus-api, que consulta o banco de dados.",
+      "main_flow": [
+        "Usuário solicita uma lista ou item específico pelo app",
+        "App realiza requisição GET ao erebus-api",
+        "API consulta o banco de dados",
+        "API retorna os dados completos da categoria ou item solicitado"
+      ],
+      "alternative_flows": [
+        "Paginação e filtragem são responsabilidade do cliente, não do servidor (listas pequenas, com menos de 200 itens e poucas colunas)"
+      ],
+      "known_errors": [
+        "404 / Bad Request para categoria ou item inexistente",
+        "500 para falha de servidor, banco de dados ou acesso à engine",
+        "Sem erros de autenticação/autorização, pois a API é pública e sem cadastro"
+      ],
+      "priority": "high"
+    },
+    {
+      "id": "FR-002",
+      "name": "Simulação e cálculo via engine",
+      "description": "Permite que o cliente envie dados de um ou mais personagens para a API, que repassa os dados necessários ao erebus-engine para processamento (simulações de combate action RPG ou tático, cálculos de conversão de atributos, ou simulações de teste de regra), retornando o resultado em JSON para exibição no frontend.",
+      "main_flow": [
+        "Cliente envia dados de personagem(ns) via PUT à API",
+        "API repassa os dados necessários ao erebus-engine",
+        "Engine processa a requisição (combate, conversão de atributos ou teste de regra) e retorna um resultado",
+        "API monta a resposta em JSON e a devolve ao cliente"
+      ],
+      "alternative_flows": [
+        "Simulação de combate action RPG",
+        "Simulação de combate tático",
+        "Cálculo de conversão de atributos",
+        "Simulação de teste de regra"
+      ],
+      "known_errors": [
+        "Falta de conexão/comunicação com a engine",
+        "Dados de entrada inválidos ou incompletos"
+      ],
+      "priority": "high"
+    },
+    {
+      "id": "FR-003",
+      "name": "Navegação, busca e filtro do catálogo no app",
+      "description": "Permite que o usuário navegue, busque, filtre e ordene os itens do catálogo (armas, perícias, magias, aprimoramentos) dentro do erebus-app, usando os dados completos obtidos da API.",
+      "main_flow": [
+        "Usuário solicita uma categoria no app",
+        "App consulta a API (GET), que retorna os dados completos do banco de dados",
+        "App armazena os dados localmente",
+        "Usuário aplica busca, filtro e ordenação no lado do cliente"
+      ],
+      "alternative_flows": [
+        "Filtro aplicado resulta em nenhum item encontrado (estado vazio no cliente)"
+      ],
+      "known_errors": [
+        "Erros 500 (servidor) e 400 (requisição) retornados pela API",
+        "Estado de lista vazia no cliente após filtro sem resultados"
+      ],
+      "priority": "high"
+    },
+    {
+      "id": "FR-004",
+      "name": "Cálculo de conversão de atributos na engine",
+      "description": "Permite um cálculo isolado de conversão de atributo usando a fórmula Y = K x 2^(Atributo / 6), usando apenas um valor de atributo e um fator de conversão (K) como inteiros, sem necessidade de um personagem completo.",
+      "main_flow": [
+        "Usuário insere o atributo e o fator K no app",
+        "App envia os dados via PUT à API",
+        "API repassa os dados à engine, que aplica a fórmula e calcula o valor Y",
+        "Engine retorna o resultado à API, que monta a resposta e a devolve ao cliente"
+      ],
+      "alternative_flows": [
+        "Não exige criação de personagem, diferente da FR-002"
+      ],
+      "known_errors": [
+        "Dados de entrada inválidos ou incompletos (mesmos erros da FR-002)",
+        "Falta de conexão/comunicação com a engine"
+      ],
+      "priority": "high"
+    },
+    {
+      "id": "FR-005",
+      "name": "Comunicação engine-API via WebSocket",
+      "description": "A API mantém uma conexão WebSocket com o erebus-engine, enviando requisições de processamento através de portas/interfaces definidas pela arquitetura hexagonal e recebendo respostas de forma assíncrona.",
+      "main_flow": [
+        "API abre conexão WebSocket com a engine",
+        "API envia requisição de processamento através de uma porta/interface",
+        "Engine processa a requisição e retorna uma resposta de forma assíncrona",
+        "API recebe o resultado e o repassa ao fluxo que o solicitou (ex: FR-002, FR-004)"
+      ],
+      "alternative_flows": [
+        "Reconexão automática com backoff em caso de conexão perdida (hipótese)"
+      ],
+      "known_errors": [
+        "Timeout de resposta da engine, retornado como 504 / Gateway Timeout (hipótese)",
+        "Mensagem malformada entre API e engine, descartada com log de erro, sem derrubar a conexão (hipótese)"
+      ],
+      "priority": "high"
+    },
+    {
+      "id": "FR-006",
+      "name": "Criação de personagens",
+      "description": "Permite que jogadores e mestres criem personagens facilmente usando as regras do Sistema Daemon (perícias, aprimoramentos, características), sem necessidade de uma classe pré-definida.",
+      "main_flow": [],
+      "alternative_flows": [],
+      "known_errors": [],
+      "priority": "low"
+    },
+    {
+      "id": "FR-007",
+      "name": "Criação de equipamentos customizados",
+      "description": "Permite que jogadores e mestres criem equipamentos customizados (ex: uma arma mágica) para uso por um personagem. Dados customizados são armazenados apenas localmente no cliente, nunca persistidos no banco de dados da API.",
+      "main_flow": [],
+      "alternative_flows": [],
+      "known_errors": [],
+      "priority": "low"
+    }
+  ],
+  "non_functional_requirements": [
+    {
+      "category": "performance",
+      "specifications": [
+        "Tempo de resposta p95 menor que 150 ms para consultas de catálogo e simulações da engine (hipótese)"
+      ]
+    },
+    {
+      "category": "availability",
+      "specifications": ["Meta de uptime de 98% para a API"]
+    },
+    {
+      "category": "security",
+      "specifications": [
+        "CORS configurado para o app",
+        "Sem autenticação ou autorização nesta fase, pois a API é pública e sem cadastro"
+      ]
+    },
+    {
+      "category": "observability",
+      "specifications": [
+        "Logs estruturados, métricas de erro por endpoint e tracing distribuído ponta a ponta entre API e engine (padrão)"
+      ]
+    },
+    {
+      "category": "reliability",
+      "specifications": [
+        "Cálculos determinísticos na engine: a mesma entrada deve sempre produzir a mesma saída",
+        "Integridade da conexão WebSocket entre API e engine",
+        "100% dos smoke tests E2E devem passar",
+        "Mínimo de 80% dos testes totais passando, com no mínimo 90% de cobertura de código (unitários, integração e componentes)"
+      ]
+    },
+    {
+      "category": "compatibility",
+      "specifications": [
+        "erebus-engine deve compilar no Windows, com possibilidade futura de compilação em Linux e macOS",
+        "erebus-api segue o padrão REST JSON"
+      ]
+    },
+    {
+      "category": "compliance",
+      "specifications": [
+        "Não aplicável nesta fase, pois não há coleta de dados pessoais nem cadastro de usuário (hipótese)"
+      ]
+    },
+    {
+      "category": "accessibility",
+      "specifications": [
+        "Boas práticas básicas no frontend (contraste, rótulos para leitores de tela) (hipótese)"
+      ]
+    }
+  ],
+  "architecture": {
+    "approach": "Três componentes desacoplados comunicando-se de forma assíncrona, sem integrações externas nesta fase",
+    "components": [
+      "erebus-api: Node.js / Express.js, TypeScript, arquitetura MVC combinada com Clean Architecture",
+      "erebus-app: React com TypeScript (boilerplate Vite), arquitetura MVVM, componentes seguindo o Factory Design Pattern",
+      "Banco de dados: SQLite, embutido dentro do erebus-api, acessado via Knex, somente leitura/consulta",
+      "erebus-engine: C++, arquitetura hexagonal, agnóstica de qualquer engine de jogos externa, comunicando-se através de interfaces/portas"
+    ],
+    "integrations": [
+      "erebus-app para erebus-api: REST assíncrono",
+      "erebus-api para erebus-engine: WebSocket assíncrono",
+      "Resultados de consultas podem ser armazenados em cache no lado da API"
+    ]
+  },
+  "decisions_tradeoffs": [
+    {
+      "decision": "Construir o erebus-engine em C++ com arquitetura hexagonal",
+      "justification": "Permite uma engine multiplataforma agnóstica em relação à engine de jogos ou plataforma externa que a consome (Unity, Unreal, Roblox, Web, entre outras)",
+      "trade_off": "Maior complexidade de desenvolvimento e manutenção comparada a uma linguagem de mais alto nível"
+    },
+    {
+      "decision": "Usar SQLite como banco de dados do catálogo",
+      "justification": "O catálogo é pequeno e somente leitura, portanto um banco embutido e leve é suficiente",
+      "trade_off": "Menor escalabilidade para cenários futuros de maior volume ou concorrência"
+    },
+    {
+      "decision": "Nunca persistir dados customizados (equipamentos customizados, personagens) no banco de dados",
+      "justification": "Mantém o sistema simples e evita a necessidade de contas de usuário ou autenticação",
+      "trade_off": "Dados customizados não sincronizam entre dispositivos e podem ser perdidos se o armazenamento local for limpo"
+    },
+    {
+      "decision": "API pública sem autenticação",
+      "justification": "O serviço é gratuito e destinado a acesso aberto da comunidade",
+      "trade_off": "Maior exposição a abuso ou scraping, mitigada apenas pela configuração de CORS"
+    }
+  ],
+  "risks": [
+    {
+      "risk": "Implementar fielmente todas as regras do Sistema Daemon na engine é altamente complexo",
+      "probability": "high",
+      "impact": "Atraso no cronograma e resultados de cálculo incorretos, comprometendo a confiança no produto",
+      "mitigation": [
+        "Desenvolvimento incremental por módulo de regra",
+        "Testes automatizados cobrindo 100% das regras oficiais",
+        "Validação cruzada com um especialista do sistema ou o autor quando possível"
+      ],
+      "contingency_plan": "Lançar o MVP com um subconjunto validado de regras e expandir a cobertura em versões incrementais"
+    },
+    {
+      "risk": "Baixa adoção por desenvolvedores externos devido à falta de documentação ou exemplos de integração",
+      "probability": "medium",
+      "impact": "A engine fica subutilizada, prejudicando o objetivo de licenciamento de longo prazo",
+      "mitigation": [
+        "Documentação técnica da API de interfaces da engine",
+        "Exemplos de integração via WebSocket",
+        "Divulgação na comunidade de RPG e desenvolvedores"
+      ],
+      "contingency_plan": "Priorizar o uso interno (produtos próprios) como prova de conceito antes de buscar adoção externa"
+    },
+    {
+      "risk": "Performance insuficiente do WebSocket entre API e engine sob carga",
+      "probability": "low",
+      "impact": "Tempo de resposta acima da meta (p95 maior que 150 ms), degradando a experiência do usuário",
+      "mitigation": [
+        "Testes de carga antes do lançamento",
+        "Cache de resultados recorrentes"
+      ],
+      "contingency_plan": "Otimizar o protocolo de mensagens ou adotar um formato de comunicação binário mais leve"
+    }
+  ],
+  "acceptance_criteria": [
+    "100% do catálogo oficial (armas, perícias, magias, aprimoramentos) do livro base está cadastrado e disponível via API",
+    "Endpoints GET retornam dados completos por categoria, com erros 404/400 e 500 tratados corretamente",
+    "Endpoint PUT processa corretamente simulações (combate, conversão de atributos, testes de regra), repassando dados à engine via WebSocket",
+    "Cálculo de conversão de atributos (Y = K x 2^(Atributo / 6)) está implementado e validado na engine",
+    "erebus-app suporta navegação, busca, filtro e ordenação do catálogo no lado do cliente",
+    "CORS está corretamente configurado entre app e API",
+    "100% dos smoke tests E2E passam",
+    "No mínimo 80% dos testes totais passam, com no mínimo 90% de cobertura de código",
+    "Tempo de resposta p95 é menor que 150 ms para consultas e simulações",
+    "A engine compila e roda corretamente no Windows",
+    "Logs estruturados e tracing distribuído estão implementados entre API e engine"
+  ],
+  "testing_validation": {
+    "test_types": [
+      "erebus-api: testes unitários e de integração com Vitest",
+      "erebus-engine: testes unitários e de integração com GoogleTest e GMock",
+      "erebus-app: testes unitários e de componente com Vitest; testes E2E e de integração app-API com Cypress, usando Page Object Model (POM)",
+      "Smoke tests E2E (100% passando)"
+    ],
+    "strategy": "QA manual guiado por roteiro e testes exploratórios"
+  }
+}

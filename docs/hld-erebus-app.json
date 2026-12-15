@@ -1,0 +1,277 @@
+{
+  "meta": {
+    "system": "Erebus App (Frontend Client)",
+    "hld_owner": "Pedro Paixão",
+    "version": "1.0",
+    "date": "2026-12-13"
+  },
+  "objective": {
+    "technical_goal": "Deliver a client-side rendered SPA (React 19 + Vite + TypeScript) that acts as the exclusive consumer of the erebus-api, providing a unified digital compendium for the Sistema Daemon RPG (official and unofficial data), along with test/check simulators, combat simulation, and a conversion-factor calculator.",
+    "problems_addressed": [
+      "No structured client currently exists (greenfield)",
+      "Unofficial rule data is scattered across multiple external web sources and needs consolidation into a single compendium"
+    ],
+    "linked_systems": [
+      "erebus-api (REST backend, source of truth, currently scaffolding only)"
+    ]
+  },
+  "architecture": {
+    "topology_overview": "Client-side rendered SPA following an MVVM pattern: View is the TSX markup, ViewModel is the reactive layer implemented as Domain Hooks plus domain entities mirroring the server's types, Model is the framework-agnostic layer containing the Gateways (Axios) that call erebus-api. Flow: View <-> ViewModel <-> Model <-> erebus-api.",
+    "technologies": [
+      "React 19 with React Compiler",
+      "Vite 8 (Rolldown-based toolchain)",
+      "TypeScript",
+      "React Router DOM",
+      "Axios",
+      "styled-components",
+      "Redux",
+      "i18n",
+      "Zod",
+      "TanStack Query",
+      "Vitest",
+      "Cypress"
+    ],
+    "deployment": "cloud",
+    "patterns": [
+      "MVVM (View / ViewModel / Model)",
+      "Factory design pattern for components and hooks",
+      "Strict View/Model decoupling via Domain Hooks",
+      "Page-Object-Model for E2E tests"
+    ]
+  },
+  "components": [
+    {
+      "name": "TSX Components (View)",
+      "responsibilities": [
+        "UI rendering",
+        "Consuming state/methods exposed by Domain Hooks"
+      ],
+      "dependencies": [
+        "Domain Hooks"
+      ]
+    },
+    {
+      "name": "Domain Hooks (ViewModel)",
+      "responsibilities": [
+        "Orchestrate data flow (fetch via TanStack Query)",
+        "Manage reactive state and error handling",
+        "Expose domain entities to the View"
+      ],
+      "dependencies": [
+        "Gateways",
+        "Domain entities",
+        "TanStack Query"
+      ]
+    },
+    {
+      "name": "Domain Entities",
+      "responsibilities": [
+        "Mirror the server's entity types (Character, Skill, Enhancement, Magic, MeleeWeapon, RangedWeapon, Firearm, DefensiveEquipment)"
+      ],
+      "dependencies": [
+        "Contract with erebus-api"
+      ]
+    },
+    {
+      "name": "Gateways (Model)",
+      "responsibilities": [
+        "Perform HTTP calls (Axios) to erebus-api endpoints, one Gateway per entity"
+      ],
+      "dependencies": [
+        "erebus-api",
+        "Axios"
+      ]
+    },
+    {
+      "name": "Redux Store",
+      "responsibilities": [
+        "Hold global UI state (theme, language)",
+        "Persist preferences to LocalStorage/SessionStorage"
+      ]
+    },
+    {
+      "name": "Validation layer (Zod)",
+      "responsibilities": [
+        "Validate PUT request payloads before sending to the Gateway"
+      ],
+      "dependencies": [
+        "Gateways"
+      ]
+    },
+    {
+      "name": "Axios Interceptor",
+      "responsibilities": [
+        "Standardize request errors before passing them to Domain Hooks"
+      ],
+      "dependencies": [
+        "Gateways"
+      ]
+    }
+  ],
+  "flows": {
+    "request_flow": [
+      "User accesses a page (e.g. EnhancementPage)",
+      "The page invokes a Domain Hook (e.g. useEnhancements), which triggers a fetch via TanStack Query",
+      "The hook calls the corresponding Gateway method (e.g. EnhancementsGateway.getAllEnhancements) via Axios",
+      "The Gateway requests the REST endpoint on erebus-api",
+      "The response is mapped to the domain entity and stored in the TanStack Query cache",
+      "The state is exposed to the Domain Hook, which passes it to the View for rendering",
+      "On PUT requests (e.g. via CharactersGateway), the payload is validated with Zod before being sent"
+    ],
+    "data_flow": [
+      "erebus-api (source of truth) -> Gateway (Axios, Model) -> mapping to domain entity (ViewModel) -> TanStack Query cache -> View (TSX)",
+      "UI state (theme, language): Redux Store -> LocalStorage/SessionStorage -> rehydration on app startup"
+    ]
+  },
+  "data_model": {
+    "entities": [
+      "Character",
+      "Skill",
+      "Enhancement",
+      "Magic",
+      "MeleeWeapon",
+      "RangedWeapon",
+      "Firearm",
+      "DefensiveEquipment"
+    ],
+    "relationships": [
+      "Catalog entities (Skill, Enhancement, Magic, MeleeWeapon, RangedWeapon, Firearm, DefensiveEquipment) exist independently as compendium data",
+      "Character references these entities by ID where applicable, without duplicating catalog data"
+    ],
+    "source_of_truth": "erebus-api; the frontend only mirrors the types and keeps a volatile local cache via TanStack Query"
+  },
+  "interfaces": [
+    {
+      "name": "EnhancementsGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 300 ms"
+    },
+    {
+      "name": "SkillsGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 300 ms"
+    },
+    {
+      "name": "MeleeWeaponsGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 300 ms"
+    },
+    {
+      "name": "RangedWeaponsGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 300 ms"
+    },
+    {
+      "name": "FirearmsGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 300 ms"
+    },
+    {
+      "name": "MagicGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 300 ms"
+    },
+    {
+      "name": "DefensiveEquipmentGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 300 ms"
+    },
+    {
+      "name": "CharactersGateway",
+      "kind": "api",
+      "protocol": "REST (Axios)",
+      "exposure": "internal",
+      "sla_limits": "p95 < 500 ms (GET) / p95 < 800 ms (PUT)"
+    }
+  ],
+  "scalability_availability": {
+    "strategies": [
+      "Static SPA distributed via CDN (hosting provider pending: Netlify or AWS)",
+      "Compendium data caching via TanStack Query to reduce repeated calls to erebus-api",
+      "Failure handling differentiated by type: timeout/network (message + retry), route 404 (standard error page), resource 404 (toast via hook), 500/generic error (toast + stale cache fallback), Zod validation failure on PUT (inline form feedback)"
+    ],
+    "caching": "TanStack Query for compendium data; Redux + LocalStorage/SessionStorage for UI preferences",
+    "partitioning": "Not applicable (static SPA, no server-side partitioning on the client)",
+    "sla_target": "99.9% for app delivery (CDN) and 99.9% expected from erebus-api from the client's perspective"
+  },
+  "security": {
+    "authentication": "Not applicable; erebus-app does not implement login or user sessions",
+    "authorization": "Not applicable; no role-based access control",
+    "secrets_management": "No secrets or API keys reside on the client at this stage",
+    "encryption_in_transit": "HTTPS not mandatory at the current stage (possible requirement before production); CORS controls app-api communication",
+    "encryption_at_rest": "Not applicable to the frontend; no sensitive data persisted",
+    "pii_policy": "No personally identifiable information is handled; only fictional game data (character sheets, attributes, equipment)"
+  },
+  "observability": {
+    "logs": "Not implemented at this stage; debugging via standard development tools",
+    "tracing": "Not implemented at this stage"
+  },
+  "risks": [
+    {
+      "risk": "Type contract breakage between frontend and erebus-api",
+      "probability": "medium",
+      "impact": "High: silent feature breakage when entities diverge between client and server",
+      "mitigation": [
+        "Cypress integration tests validating the contract between each Gateway and its corresponding endpoint",
+        "CI pipeline blocks merges if contract tests fail"
+      ],
+      "contingency_plan": "Manual contract review and type hotfix as soon as divergence is detected"
+    },
+    {
+      "risk": "Full dependency on erebus-api, still in scaffolding stage",
+      "probability": "high",
+      "impact": "High: blocks frontend functional progress",
+      "mitigation": [
+        "Mocks/stubs for Gateways to allow development in parallel with the backend",
+        "Reuse the same Cypress contract tests once the real API is available"
+      ],
+      "contingency_plan": "App development continues with mocked data until the API exposes real endpoints"
+    },
+    {
+      "risk": "Absence of HTTPS/authentication in production",
+      "probability": "medium",
+      "impact": "Medium: abuse of PUT requests, possible data corruption without access control",
+      "mitigation": [
+        "Plan for mandatory HTTPS before public launch",
+        "Evaluate introducing authentication if editable character sheets become publicly exposed"
+      ],
+      "contingency_plan": "Backend rate limiting as a stopgap until HTTPS/authentication are implemented"
+    },
+    {
+      "risk": "Pending hosting decision (Netlify/Hostinger/AWS)",
+      "probability": "medium",
+      "impact": "Low to medium: rework of CORS and deployment configuration",
+      "mitigation": [
+        "Decide the hosting environment early in the FDD",
+        "Keep CORS configuration parameterized via environment variables"
+      ],
+      "contingency_plan": "Use Netlify as the initial default for simplicity, migrate later if needed"
+    }
+  ],
+  "adrs_next_steps": {
+    "pending_decisions": [
+      "Final hosting environment (Netlify, Hostinger, or AWS) for erebus-app and erebus-api",
+      "Definition of mandatory HTTPS before entering production"
+    ],
+    "next_steps": [
+      "Define the real endpoints exposed by erebus-api (currently scaffolding only)",
+      "Specify Zod schemas per entity for PUT payloads",
+      "Detail TSX components and Domain Hooks per feature (Compendium, Tests, Combat, Conversion Calculator) in the FDD/LLD",
+      "Implement Cypress contract tests between Gateways and erebus-api endpoints"
+    ]
+  }
+}

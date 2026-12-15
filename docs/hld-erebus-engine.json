@@ -1,0 +1,240 @@
+{
+  "meta": {
+    "system": "Erebus Engine (Rules Library)",
+    "hld_owner": "Pedro Paixão",
+    "version": "1.0",
+    "date": "2026-12-15"
+  },
+  "objective": {
+    "technical_goal": "Deliver a C++ library that concentrates all Sistema Daemon rules processing (attribute conversion calculations, skill/attribute checks, tactical RPG combat, and action-RPG combat), serving as the core product of the Erebus ecosystem and the deterministic rules authority reached by every PUT-driven simulation or calculation request.",
+    "problems_addressed": [
+      "No existing engine implementation beyond repository scaffolding (CMake + vcpkg config only)",
+      "No centralized, platform-agnostic place to implement Sistema Daemon rules that could be reused across multiple future game engine integrations",
+      "Need to keep rules logic fully decoupled from catalog data ownership (skills, equipment, spells, upgrades), which varies per game"
+    ],
+    "linked_systems": [
+      "erebus-api (MVP consumer; embeds the engine as a native dependency in the same process)",
+      "Future platform integrations (not in MVP scope): Unity, Unreal Engine, Nintendo Switch, and other platforms"
+    ]
+  },
+  "architecture": {
+    "topology_overview": "Hexagonal Architecture (Ports and Adapters). Domain Layer holds Entities, Domain Services and Domain Events, with no Repositories since catalog data ownership belongs entirely to erebus-api. Application Layer holds Use Cases grouped by platform, each living inside its own platform Adapter. Ports connect Use Cases to Domain Services (e.g. CheckPort to CheckService), and a dedicated ReturnPort/ReturnAdapter carries Domain Events back to the caller at each processing step. For the MVP, the engine is compiled as a native library and embedded directly inside the erebus-api process via a Node Native Adapter (N-API/node-addon-api), with no network hop between api and engine.",
+    "technologies": [
+      "C++23",
+      "CMake",
+      "vcpkg",
+      "node-addon-api / N-API",
+      "GoogleTest",
+      "GMock",
+      "spdlog (hypothesis/candidate for future structured logging)"
+    ],
+    "deployment": "hybrid",
+    "patterns": [
+      "Hexagonal Architecture (Ports and Adapters)",
+      "Use Cases grouped by platform, each inside its own platform Adapter",
+      "Domain Events emitted per processing step, propagated via a dedicated Return Port/Adapter",
+      "Native in-process embedding (erebus-api as host) instead of network-based integration for the MVP"
+    ]
+  },
+  "components": [
+    {
+      "name": "Domain Entities",
+      "responsibilities": [
+        "Model the in-memory state needed to apply Sistema Daemon rules (hypothesis: Character, CombatSession/Combatant, conversion/check results, to be refined in FDD/LLD)"
+      ],
+      "dependencies": []
+    },
+    {
+      "name": "Domain Services",
+      "responsibilities": [
+        "Implement rule logic: checks, conversion formula, tactical and action-RPG combat resolution, using Domain Entities"
+      ],
+      "dependencies": ["Domain Entities", "Ports"]
+    },
+    {
+      "name": "Domain Events",
+      "responsibilities": [
+        "Emitted at each relevant processing step, capturing the result of each internal call (Use Case to Port, Port to Service) for observability and auditing"
+      ],
+      "dependencies": ["Return Port"]
+    },
+    {
+      "name": "Use Cases",
+      "responsibilities": [
+        "Entry points invoked by the host system (erebus-api today) to trigger a specific rule operation, grouped by platform inside each Adapter (e.g. BasicOpposedCheckUseCase inside GameChecksAdapter)"
+      ],
+      "dependencies": ["Ports"]
+    },
+    {
+      "name": "Ports",
+      "responsibilities": [
+        "Decouple Use Cases from Domain Services (e.g. CheckPort), and decouple Domain Events from the outward delivery mechanism (ReturnPort)"
+      ],
+      "dependencies": ["Domain Services"]
+    },
+    {
+      "name": "Platform Adapters",
+      "responsibilities": [
+        "Group the Use Cases relevant to one platform and translate between that platform's protocol and the internal Ports (e.g. GameChecksAdapter; future UnityAdapter, UnrealAdapter)"
+      ],
+      "dependencies": ["Use Cases"]
+    },
+    {
+      "name": "Node Native Adapter",
+      "responsibilities": [
+        "N-API/node-addon-api binding exposing the engine's Use Cases to erebus-api as native function calls, compiled as a .node shared library",
+        "Catch C++ exceptions at the boundary and convert them into controlled errors before they cross into JS"
+      ],
+      "dependencies": ["node-addon-api", "Use Cases"]
+    },
+    {
+      "name": "Return Adapter",
+      "responsibilities": [
+        "Convert outgoing Domain Events into messages understood by the calling system (e.g. relayed back to erebus-api through the Node Native Adapter)"
+      ],
+      "dependencies": ["Return Port"]
+    }
+  ],
+  "flows": {
+    "request_flow": [
+      "erebus-api invokes the corresponding Use Case through the Node Native Adapter (e.g. BasicOpposedCheckUseCase inside GameChecksAdapter)",
+      "The Use Case calls the corresponding Port (e.g. CheckPort)",
+      "The Port relays the call to the Domain Service (e.g. CheckService), which processes the rule using Domain Entities",
+      "At each relevant processing step, a Domain Event is emitted",
+      "Events are relayed through the ReturnPort to the ReturnAdapter, which converts them into the external system's format and delivers them back to the caller for real-time observability",
+      "The final result is returned to the Use Case, which hands it back to the caller (erebus-api)"
+    ],
+    "data_flow": [
+      "Input: fully resolved domain data (character attributes, skills, equipment) arrives from erebus-api, which resolves it against the catalog and database beforehand; the engine never fetches catalog data itself",
+      "Processing: entirely in-memory, with no persistence inside the engine",
+      "Output: computed result(s) plus observability events, delivered either as a single synchronous call or incrementally (open decision); audit data is emitted as a Domain Event for the host system to persist, not stored by the engine itself"
+    ]
+  },
+  "data_model": {
+    "entities": [
+      "Character (resolved representation received from erebus-api, hypothesis)",
+      "CombatSession / Combatant (hypothesis)",
+      "Check and conversion result entities (hypothesis)"
+    ],
+    "relationships": [
+      "Entities are transient and exist only in memory for the duration of a single processing call or session",
+      "The engine holds no relationship to catalog entities; it only consumes data already resolved and shaped by erebus-api"
+    ],
+    "source_of_truth": "erebus-api (plus its database) is the source of truth for all catalog data (skills, equipment, spells, upgrades) and for resolving that data before it reaches the engine. The engine persists nothing; audit retention of simulation results is achieved by emitting the result as a Domain Event through the ReturnPort/ReturnAdapter, which the host system is responsible for persisting."
+  },
+  "interfaces": [
+    {
+      "name": "Node Native Adapter",
+      "kind": "sdk",
+      "protocol": "N-API / node-addon-api (in-process function calls, no network)",
+      "exposure": "internal",
+      "sla_limits": "Shares the PRD's overall p95 < 150 ms budget for simulations/calculations (no separate engine-only budget defined)"
+    },
+    {
+      "name": "Platform Use Case groups (e.g. GameChecksAdapter; conversion and combat groups not yet named)",
+      "kind": "sdk",
+      "protocol": "N-API for the MVP; future groups to use each target platform's own native binding mechanism (Unity, Unreal, Switch)",
+      "exposure": "internal",
+      "sla_limits": "Same as the Node Native Adapter for the MVP; future platform-specific SLAs to be defined when those integrations are built"
+    }
+  ],
+  "scalability_availability": {
+    "strategies": [
+      "No independent scaling model: the engine runs embedded inside the erebus-api process, so effective scalability and availability are tied to the host process",
+      "Concurrent execution of multiple simulations/conversions within the same process is supported (multi-threaded), to be used if and when needed",
+      "Failure isolation: any C++ exception raised inside the engine is caught at the Node Native Adapter boundary and converted into a controlled error, so an engine-side failure never crashes the host Node process"
+    ],
+    "caching": "Not applicable; the engine performs no caching of its own",
+    "partitioning": "Not applicable; no sharding or partitioning at the engine level",
+    "sla_target": "Not applicable as an uptime metric for the engine itself (it is an embedded library, not a network service); effective availability is that of the host erebus-api (98% per PRD)"
+  },
+  "security": {
+    "authentication": "Not applicable; the engine has no network interface of its own and performs no authentication",
+    "authorization": "Not applicable; access control, if any, is the responsibility of whichever system embeds the engine (erebus-api today)",
+    "secrets_management": "No secrets are managed by the engine",
+    "encryption_in_transit": "Not applicable; there is no network transit between erebus-api and erebus-engine (in-process native calls)",
+    "encryption_at_rest": "Not applicable; the engine persists no data",
+    "pii_policy": "No PII flows through the engine; only game data (attributes, check/combat/conversion results). The engine validates incoming data before processing to avoid corrupting internal state on malformed input."
+  },
+  "observability": {
+    "logs": "No structured logging implemented in the MVP. Future possibility (hypothesis): a logging/metrics mechanism via a dedicated port and repository-like adapter, with spdlog as a candidate library, using a custom sink forwarding to a LogPort and asynchronous logging to avoid blocking concurrent simulation threads.",
+    "metrics": [
+      "Not implemented in the MVP; the Domain Event mechanism (via ReturnPort/ReturnAdapter) is the current observability channel, with metrics left to the consuming system (erebus-api)"
+    ],
+    "tracing": "erebus-api generates a correlation/trace ID and passes it into the engine through the Use Case call; Domain Events emitted during processing carry this ID, enabling end-to-end correlation across app, api, and engine.",
+    "dashboards_alerts": [
+      "Not applicable at this stage; dashboards/alerts, if any, belong to the host system (erebus-api) consuming the engine's events"
+    ]
+  },
+  "risks": [
+    {
+      "risk": "Combat session model undefined (stateless vs. stateful)",
+      "probability": "high",
+      "impact": "Blocks detailed design of CombatSession and the public interface contract for both tactical and action-RPG combat",
+      "mitigation": [
+        "Prototype a minimal CombatSession for both models before committing to the FDD/LLD",
+        "Validate against both reference genres (tactical turn-based, action-RPG real-time) to confirm the chosen model fits both"
+      ],
+      "contingency_plan": "Start with the simpler stateless (single synchronous call) model for the MVP and revisit statefulness if real-time action-RPG combat proves it insufficient"
+    },
+    {
+      "risk": "N-API/node-addon-api integration complexity",
+      "probability": "medium",
+      "impact": "ABI incompatibility across Node versions, or an uncaught C++ exception crossing the native boundary and crashing the host erebus-api process",
+      "mitigation": [
+        "Enforce exception boundary handling at every Node Native Adapter entry point, converting all C++ exceptions into controlled JS-side errors",
+        "Pin and test against the Node/N-API versions actually used by erebus-api"
+      ],
+      "contingency_plan": "Isolate the native module behind a worker thread or child process if boundary crashes cannot be fully eliminated"
+    },
+    {
+      "risk": "Concurrency bugs in parallel simulations",
+      "probability": "medium",
+      "impact": "Race conditions or shared-state corruption between simultaneous CombatSessions or check/conversion calls",
+      "mitigation": [
+        "Design Domain Entities and Services to be free of shared mutable state across concurrent calls",
+        "Cover concurrent execution paths with GoogleTest/GMock-based tests"
+      ],
+      "contingency_plan": "Fall back to sequential processing (serialize simulation execution) if thread-safety issues cannot be resolved in time"
+    },
+    {
+      "risk": "Faithful implementation of Sistema Daemon rules",
+      "probability": "high",
+      "impact": "Schedule delays and incorrect calculation results, undermining trust in the product",
+      "mitigation": [
+        "Incremental development by rule module (conversion first, then checks, then each combat mode)",
+        "Automated tests covering 100% of official rules, per PRD",
+        "Cross-validation with a system specialist or the author when possible"
+      ],
+      "contingency_plan": "Launch the MVP with a validated subset of rules and expand coverage incrementally"
+    },
+    {
+      "risk": "Architectural overhead from Hexagonal Architecture plus Events and Ports",
+      "probability": "medium",
+      "impact": "Increased development and maintenance complexity in the MVP phase, when only one platform integration (erebus-api) exists to justify the abstraction",
+      "mitigation": [
+        "Keep the first implemented Use Case group (attribute conversion) as a reference template to validate that the pattern is not overengineered before replicating it across all groups",
+        "Document the pattern clearly for the team to apply consistently"
+      ],
+      "contingency_plan": "Simplify the Ports/Events granularity for the MVP if development velocity is significantly impacted, while preserving the Adapter boundary needed for future platforms"
+    }
+  ],
+  "adrs_next_steps": {
+    "adrs": [
+      "No formal ADR registered yet; architectural decisions documented in this HLD",
+      "Pending to be formally registered: ADR for choosing a Node Native Adapter (N-API/node-addon-api, in-process embedding) over the WebSocket-based integration described in the PRD and in the erebus-api HLD"
+    ],
+    "pending_decisions": [
+      "Combat session model: stateless (single synchronous call) vs. stateful (multi-call session with incremental events)",
+      "Final naming of Use Case groups and Platform Adapters beyond the GameChecksAdapter example (conversion and both combat modes still to be defined)",
+      "Whether and when to introduce logging/metrics repositories and ports (spdlog identified as a candidate)"
+    ],
+    "next_steps": [
+      "Specify the Node Native Adapter contract (N-API function signatures, data serialization between JS and C++) in the FDD",
+      "Prototype CombatSession to resolve the stateless vs. stateful decision before implementing both combat modes",
+      "Set up the initial CMake + vcpkg project, including node-addon-api and GoogleTest/GMock dependencies",
+      "Implement the simplest Use Case group (attribute conversion) first as an end-to-end proof of concept",
+      "Formally register the ADR for N-API vs. WebSocket between erebus-api and erebus-engine, and update the erebus-api HLD's Engine Client description to reflect the native embedding model"
+    ]
+  }
+}

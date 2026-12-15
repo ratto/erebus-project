@@ -1,0 +1,230 @@
+{
+  "meta": {
+    "system": "Erebus API (Backend Service)",
+    "hld_owner": "Pedro Paixão",
+    "version": "1.0",
+    "date": "2026-12-14"
+  },
+  "objective": {
+    "technical_goal": "Deliver a REST service (Node.js + TypeScript, ES modules) that exposes the read-only Sistema Daemon catalog (weapons, skills, spells, upgrades) backed by an embedded SQLite database, and acts as the synchronous-facing gateway between erebus-app and erebus-engine for rule simulations and calculations via WebSocket.",
+    "problems_addressed": [
+      "No backend currently exists beyond scaffolding (greenfield)",
+      "No centralized source of truth for catalog data",
+      "No bridge between erebus-app and erebus-engine for simulations and calculations"
+    ],
+    "linked_systems": [
+      "erebus-app (REST consumer; source of all inbound HTTP requests)",
+      "erebus-engine (WebSocket counterpart; receives simulation and calculation requests, returns results asynchronously)"
+    ]
+  },
+  "architecture": {
+    "topology_overview": "Layered backend following MVC combined with Clean Architecture: Controllers receive HTTP requests, delegate to Services, which contain application logic and orchestrate either catalog reads (via Repositories) or simulation requests (via the Engine Client). Dependency injection/inversion is handled by InversifyJS. No hexagonal/ports-and-adapters architecture is applied; the WebSocket integration with erebus-engine is implemented as a regular infrastructure-layer component within the same Clean Architecture layering.",
+    "technologies": [
+      "Node.js",
+      "TypeScript (ES modules, module: nodenext, target: esnext)",
+      "Express.js",
+      "Knex",
+      "SQLite (embedded, read-only)",
+      "InversifyJS",
+      "nodemon",
+      "WebSocket client (library TBD)",
+      "Vitest"
+    ],
+    "deployment": "cloud",
+    "patterns": [
+      "MVC + Clean Architecture",
+      "Dependency injection via InversifyJS",
+      "Controller -> Service -> Repository flow",
+      "Synchronous HTTP request held open until a correlated asynchronous WebSocket response arrives (request/response correlation by ID)"
+    ]
+  },
+  "components": [
+    {
+      "name": "Controllers",
+      "responsibilities": [
+        "Receive HTTP requests (GET/PUT)",
+        "Validate basic input",
+        "Delegate to Services",
+        "Build JSON responses"
+      ],
+      "dependencies": [
+        "Services"
+      ]
+    },
+    {
+      "name": "Services",
+      "responsibilities": [
+        "Application logic: orchestrate catalog queries or simulation/calculation requests",
+        "Correlate WebSocket responses back to the originating HTTP request"
+      ],
+      "dependencies": [
+        "Repositories",
+        "Engine Client"
+      ]
+    },
+    {
+      "name": "Repositories",
+      "responsibilities": [
+        "Read-only access to SQLite via Knex, one per catalog entity"
+      ],
+      "dependencies": [
+        "SQLite",
+        "Knex"
+      ]
+    },
+    {
+      "name": "Engine Client",
+      "responsibilities": [
+        "Maintain the WebSocket connection with erebus-engine",
+        "Send simulation/calculation requests",
+        "Receive asynchronous responses"
+      ],
+      "dependencies": [
+        "erebus-engine"
+      ]
+    },
+    {
+      "name": "Inversify Container",
+      "responsibilities": [
+        "Resolve and wire dependencies between Controllers, Services, Repositories and the Engine Client"
+      ],
+      "dependencies": [
+        "InversifyJS"
+      ]
+    }
+  ],
+  "flows": {
+    "request_flow": [
+      "Catalog query: erebus-app sends GET to a catalog endpoint",
+      "Controller validates the request and delegates to the corresponding Service",
+      "Service calls the Repository, which queries SQLite via Knex",
+      "Service builds the response payload; Controller returns the full JSON for the requested category/item",
+      "Simulation/calculation: erebus-app sends PUT with the simulation or conversion payload",
+      "Controller validates input, delegates to the Service",
+      "Service forwards the request to the Engine Client, which sends it over WebSocket to erebus-engine, tagged with a correlation ID",
+      "erebus-engine processes the request and returns the result asynchronously",
+      "Engine Client matches the response to the correlation ID and resolves it back to the Service",
+      "Service builds the JSON response; Controller returns it to the client, keeping the original HTTP request pending until resolution"
+    ],
+    "data_flow": [
+      "Catalog: SQLite (source of truth) -> Repository -> Service -> Controller -> erebus-app",
+      "Simulation: erebus-app -> Controller -> Service -> Engine Client -> erebus-engine -> Engine Client -> Service -> Controller -> erebus-app (no persistence of simulation input/output)"
+    ]
+  },
+  "data_model": {
+    "entities": [
+      "Skill",
+      "Enhancement",
+      "Magic",
+      "MeleeWeapon",
+      "RangedWeapon",
+      "Firearm",
+      "DefensiveEquipment",
+      "Character (transient, not persisted)"
+    ],
+    "relationships": [
+      "Each catalog entity (Skill, Enhancement, Magic, MeleeWeapon, RangedWeapon, Firearm, DefensiveEquipment) is independent and flat, with no foreign-key relationships between catalog tables",
+      "Character and simulation payloads are transient and not stored; they only exist in memory during request processing"
+    ],
+    "source_of_truth": "The embedded SQLite database is the source of truth for all catalog entities"
+  },
+  "interfaces": [
+    {
+      "name": "Catalog GET endpoints (skills, enhancements, magics, melee weapons, ranged weapons, firearms, defensive equipment)",
+      "kind": "api",
+      "protocol": "REST/JSON",
+      "exposure": "external",
+      "sla_limits": "p95 < 150 ms"
+    },
+    {
+      "name": "Simulation PUT endpoint (route TBD)",
+      "kind": "api",
+      "protocol": "REST/JSON",
+      "exposure": "external",
+      "sla_limits": "p95 < 150 ms"
+    },
+    {
+      "name": "Attribute conversion PUT endpoint (route TBD)",
+      "kind": "api",
+      "protocol": "REST/JSON",
+      "exposure": "external",
+      "sla_limits": "p95 < 150 ms"
+    },
+    {
+      "name": "Engine WebSocket Client",
+      "kind": "stream",
+      "protocol": "WS/JSON",
+      "exposure": "internal",
+      "sla_limits": "hypothesis: 504 on engine response timeout"
+    }
+  ],
+  "scalability_availability": {
+    "strategies": [
+      "Single instance for this MVP phase; no horizontal scaling or SQLite replication across instances",
+      "No server-side caching (delegated entirely to the client)",
+      "No rate limiting in this phase; abuse risk from the public, unauthenticated API is accepted and mitigated only by CORS configuration",
+      "No partitioning/sharding; catalog volume is small (under 200 items per category)"
+    ],
+    "caching": "None on the server side; caching is the client's responsibility (erebus-app, via TanStack Query)",
+    "partitioning": "Not applicable",
+    "sla_target": "98% uptime for erebus-api"
+  },
+  "security": {
+    "authentication": "Not applicable in this phase; no login or user sessions",
+    "authorization": "Not applicable; no role-based access control",
+    "secrets_management": "No secrets managed in this phase",
+    "encryption_in_transit": "HTTPS not mandatory yet (hypothesis, possible requirement before production); access controlled via CORS",
+    "encryption_at_rest": "Not applicable; no PII or sensitive data persisted",
+    "pii_policy": "No PII is handled; only game catalog and simulation data"
+  },
+  "observability": {
+    "logs": "Structured (JSON) logs per HTTP request (Controller) and per WebSocket message (Engine Client)",
+    "metrics": [
+      "Latency and error rate per endpoint (catalog and simulation)",
+      "WebSocket communication latency with erebus-engine"
+    ],
+    "tracing": "Distributed tracing correlating HTTP request -> WebSocket message -> engine response, via a correlation/trace ID"
+  },
+  "risks": [
+    {
+      "risk": "Loss of connection/communication with erebus-engine via WebSocket",
+      "probability": "medium",
+      "impact": "Simulation requests fail or time out (504/Gateway Timeout)",
+      "mitigation": [
+        "Automatic reconnection with backoff",
+        "Configurable per-request timeout"
+      ],
+      "contingency_plan": "Return a clear error to the client without dropping the API's own connection state"
+    },
+    {
+      "risk": "Malformed message between API and engine",
+      "probability": "low",
+      "impact": "Corrupted or lost simulation response",
+      "mitigation": [
+        "Discard the malformed message with an error log, without dropping the WebSocket connection"
+      ],
+      "contingency_plan": "Client receives a generic error and may retry"
+    },
+    {
+      "risk": "Exposure to abuse via a public API with no authentication or rate limiting",
+      "probability": "medium",
+      "impact": "Overload of SQLite or erebus-engine from request volume",
+      "mitigation": [
+        "None in this phase; CORS is the only barrier"
+      ],
+      "contingency_plan": "Introduce reactive rate limiting if abuse is detected in production"
+    }
+  ],
+  "adrs_next_steps": {
+    "pending_decisions": [
+      "Final hosting environment (Netlify or AWS)",
+      "Whether HTTPS becomes mandatory before production"
+    ],
+    "next_steps": [
+      "Detail REST route names and payloads for simulation and attribute conversion endpoints in the FDD",
+      "Define SQLite table schemas per catalog entity",
+      "Implement the Engine Client WebSocket integration with reconnection/backoff",
+      "Configure the InversifyJS container and bindings"
+    ]
+  }
+}
