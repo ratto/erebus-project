@@ -1,0 +1,127 @@
+# PLAN: [Feature Name]
+
+**Card:** [card code] · **Slug:** [slug] · **Branch:** feature/[slug]
+**Status:** Draft
+**Date:** [date YYYY-MM-dd]
+**Spec:** [SPEC.md](SPEC.md)
+
+## Summary
+
+[One paragraph: what will be built, which sub-projects are involved, and the overall technical approach.]
+
+## Sub-projects involved
+
+- [ ] erebus-app
+- [ ] erebus-api
+- [ ] erebus-engine
+
+## Diagrams
+
+- [diagram-name.svg](diagram-name.svg) — [what it shows]
+
+---
+
+## Block: erebus-app
+
+### Description
+
+[What changes in the frontend and why, in technical terms.]
+
+### Technical details
+
+- **Views (components):** [new/changed TSX components, following the factory pattern per ADR-007]
+- **ViewModel (Domain Hooks):** [new/changed hooks, e.g. `useX`]
+- **Model (Gateways/domain entities):** [new/changed Gateway clients, Zod schemas, domain types]
+- **Routing/state:** [if applicable]
+
+### Code to be written
+
+```
+[File paths and signatures/interfaces — not full implementations. E.g.:
+src/domain/entities/X.ts        -> interface X { ... }
+src/gateways/XGateway.ts        -> function createXGateway(): XGateway
+src/hooks/useX.ts               -> function useX(): UseXResult
+src/components/XView/XView.tsx  -> function createXView(props: XViewProps): JSX.Element
+]
+```
+
+### Files/areas this block touches
+
+- [path or module]
+
+---
+
+## Block: erebus-api
+
+### Description
+
+[What changes in the backend and why, in technical terms.]
+
+### Technical details
+
+- **Controllers/routes:** [new/changed endpoints]
+- **Services/use cases:** [business logic layer, per MVC/clean architecture + DI, ADR-006]
+- **DTOs/schemas:** [request/response contracts]
+- **Persistence:** [if applicable — note ADR-003/ADR-004 constraints: SQLite embedded catalog DB, no server-side persistence for custom data]
+
+### Code to be written
+
+```
+[File paths and signatures/interfaces. E.g.:
+src/controllers/XController.ts
+src/services/XService.ts
+src/dtos/XRequestDto.ts / XResponseDto.ts
+src/routes/x.routes.ts
+]
+```
+
+### Files/areas this block touches
+
+- [path or module]
+
+---
+
+## Block: erebus-engine
+
+### Description
+
+[What changes in the C++ engine and why, in technical terms.]
+
+### Technical details
+
+- **Hexagonal architecture placement:** [domain/ports/adapters per ADR-002]
+- **Native binding surface:** [what's exposed to erebus-api per ADR-001, signatures]
+- **Sistema Daemon rules implemented:** [cite exact section/file under `docs/sistema daemon/`]
+
+### Code to be written
+
+```
+[File paths and signatures. E.g.:
+include/domain/X.hpp          -> class X { ... };
+src/domain/X.cpp
+include/ports/XPort.hpp        -> interface for the adapter boundary
+src/adapters/XBinding.cpp      -> native binding exposed to erebus-api
+]
+```
+
+### Files/areas this block touches
+
+- [path or module]
+
+---
+
+## Cross-project conflict risk
+
+[Mandatory even if a single sub-project is involved — state "N/A, single sub-project" in that case.]
+
+- **Shared contracts that must be agreed before parallel work starts:** [e.g. DTO shape, native binding signature]
+- **Blocks expected to touch overlapping files/areas:** [name them, or "none identified"]
+- **Suggested sequencing/sync points:** [e.g. "api DTO lands first; app Gateway can be stubbed against it meanwhile"]
+
+## Testing approach
+
+- [Unit / integration / Cypress contract tests / native binding tests, per block]
+
+## Open technical questions
+
+- [anything still unresolved after the interview, if any]

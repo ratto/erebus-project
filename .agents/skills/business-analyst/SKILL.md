@@ -59,7 +59,10 @@ With the context from the PRD + interview, **think deeply** about the business i
 
 ### 7. Create the Trello card
 
-Create a new card on the Erebus board, in the **Backlog** column, using the template [templates/trello-card.template.md](templates/trello-card.template.md), with the card code from step 1 in the title.
+Create a new card on the Erebus board, in the **Backlog** column, using the template [templates/trello-card.template.md](templates/trello-card.template.md), with the card code from step 1 in the title. Fill in:
+- **Business Rules:** a summary (in English) of the "Business rules" section of the SPEC.md just written.
+- **Technical Details:** leave blank — it's filled in later by the (not yet created) `lead-engineer` skill.
+- **Acceptance Criteria:** a checklist of concrete, human-verifiable checks derived from the SPEC's "Goal and success criteria" and "Scope" sections, so the human can validate the finished increment.
 
 ### 8. Wrap up
 
