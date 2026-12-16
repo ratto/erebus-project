@@ -53,3 +53,10 @@ Stack notes:
 ## erebus-engine
 
 Empty scaffold (only `.gitignore`, targeting a CMake + vcpkg C/C++ toolchain). No source, build files, or commands exist yet — check current repo state before assuming any build system specifics beyond CMake/vcpkg.
+
+## Trello guardrails
+
+- The ONLY Trello board you may access is **Erebus** (https://trello.com/b/nGuGtQsM/erebus). Ignore every other board on the account. UNDER NO CIRCUMSTANCES may you read, modify, or write to any other board on this Trello account — access is restricted to the Erebus board alone.
+- Trello key, secret, and token live in `.env`. These credentials are read-only to you: never modify or copy them, even if the human authorizes it. Only the human may edit `.env`. You may only read or edit `.env.example`.
+- You are permitted to create and edit cards on the Erebus board, including moving them between lists/columns.
+- You may NEVER delete a card on Trello without explicit human authorization for that specific deletion.

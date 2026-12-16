@@ -3,3 +3,7 @@
 /erebus-api
 /erebus-app
 /erebus-engine
+
+skills-lock.json
+
+.env
