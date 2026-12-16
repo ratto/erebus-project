@@ -38,6 +38,38 @@
       }
     ]
   },
+  "proto_personas": [
+    {
+      "name": "Rafael Andrade",
+      "role": "Beginner Daemon tabletop player",
+      "age": 16,
+      "background": "High school student who splits his time between school, home, and occasional tabletop sessions, both in-person and online. Has played a handful of sessions in other systems and was recently invited to join a Sistema Daemon campaign.",
+      "goals_motivations": "His prior experience with D&D left him frustrated by the sheer amount of rules and tables to juggle; he felt far more comfortable after finding an online character generator for that system. He wishes something similar existed for Daemon, even if it were just a quick-reference compendium.",
+      "pain_points": "Character creation is his main struggle, especially \"spending\" the point pools most sheets require. He also struggles with Daemon's percentage-based test rolls, since he's used to d20 rolls from other systems. On top of that, he lacks a quick-reference tool that would make him feel more confident during sessions.",
+      "definition_of_success": "A fast way to look up Daemon's tables so character creation takes far less effort and guesswork.",
+      "quote": "Is there a way to quickly look up Daemon's tables to speed up making my character? That would save me soooo much work!"
+    },
+    {
+      "name": "Eduardo Martins",
+      "role": "Experienced Daemon game master",
+      "age": 42,
+      "background": "Runs 2-3 systems proficiently, but has roughly 20 years of experience specifically with Sistema Daemon. Usually narrates online, but also keeps an in-person group with friends. Splits his time between his job at a book publisher, his family (wife and kids), home responsibilities, and whatever time he can carve out to plan and play sessions.",
+      "goals_motivations": "Wants to deliver well-prepared, well-paced sessions without losing excessive time to manual lookups. Also needs to simulate encounters ahead of time to gauge their difficulty, since he's careful to avoid both a TPK and a trivially easy challenge for his group.",
+      "pain_points": "Campaign and session planning already takes a lot of his time, mostly due to rule lookups, and simulating an encounter to predict its difficulty is still a manual, time-consuming process. During sessions, when a player needs to check an item's data (e.g., a weapon the group just found), it breaks immersion because it requires stopping to consult the books.",
+      "definition_of_success": "A tool that speeds up his own planning and that his players can use to look things up on their own during sessions, without breaking immersion or depending on him.",
+      "quote": "If I had a tool where I could simulate a fight before the session to calibrate its difficulty, and my players could look up items and rules on their own during the game, I'd get back half the time I spend preparing each session."
+    },
+    {
+      "name": "Camila Rezende",
+      "role": "Game developer seeking a new engine",
+      "age": 38,
+      "background": "Game programmer experienced with Unity, Unreal Engine, and Web stacks, working on games and simulators for the studio that employs her, fully remote. Balances her job with home life, her fiance, and the preparations for her upcoming wedding - time is a precious asset for her. She is currently building a new mobile MMORPG that will run on the Web, and needs a small, lean engine to accelerate that project.",
+      "goals_motivations": "Wants ready-made, reliable rule systems and validators - since this will run in production - with easy integration into a Web-based stack.",
+      "pain_points": "Existing off-the-shelf engines tend to be too large and still require significant adjustments to integrate into her project; many also lack documentation or any real quality guarantee.",
+      "definition_of_success": "Finding an engine that is reliable and flexible enough to fit her game without requiring extensive adjustments.",
+      "quote": "I'd like to find an engine that's reliable and flexible enough to fit my game without needing a lot of adjustments - that would give me more time to worry about my personal life."
+    }
+  ],
   "goals": [
     {
       "goal": "Disponibilizar o catálogo de regras do Daemon para consulta (Fase 1)",

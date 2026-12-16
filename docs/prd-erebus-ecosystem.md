@@ -37,6 +37,37 @@ Prioritized problems
 
 ---
 
+### Proto-personas
+
+#### Rafael Andrade — Beginner Daemon tabletop player
+
+- **Age:** 16
+- **Background:** High school student who splits his time between school, home, and occasional tabletop sessions, both in-person and online. Has played a handful of sessions in other systems and was recently invited to join a Sistema Daemon campaign.
+- **Goals and motivations:** His prior experience with D&D left him frustrated by the sheer amount of rules and tables to juggle; he felt far more comfortable after finding an online character generator for that system. He wishes something similar existed for Daemon, even if it were just a quick-reference compendium.
+- **Pain points:** Character creation is his main struggle, especially "spending" the point pools most sheets require. He also struggles with Daemon's percentage-based test rolls, since he's used to d20 rolls from other systems. On top of that, he lacks a quick-reference tool that would make him feel more confident during sessions.
+- **Definition of success:** A fast way to look up Daemon's tables so character creation takes far less effort and guesswork.
+- **Quote:** *"Is there a way to quickly look up Daemon's tables to speed up making my character? That would save me soooo much work!"*
+
+#### Eduardo Martins — Experienced Daemon game master
+
+- **Age:** 42
+- **Background:** Runs 2–3 systems proficiently, but has roughly 20 years of experience specifically with Sistema Daemon. Usually narrates online, but also keeps an in-person group with friends. Splits his time between his job at a book publisher, his family (wife and kids), home responsibilities, and whatever time he can carve out to plan and play sessions.
+- **Goals and motivations:** Wants to deliver well-prepared, well-paced sessions without losing excessive time to manual lookups. Also needs to simulate encounters ahead of time to gauge their difficulty, since he's careful to avoid both a TPK and a trivially easy challenge for his group.
+- **Pain points:** Campaign and session planning already takes a lot of his time, mostly due to rule lookups, and simulating an encounter to predict its difficulty is still a manual, time-consuming process. During sessions, when a player needs to check an item's data (e.g., a weapon the group just found), it breaks immersion because it requires stopping to consult the books.
+- **Definition of success:** A tool that speeds up his own planning and that his players can use to look things up on their own during sessions, without breaking immersion or depending on him.
+- **Quote:** *"If I had a tool where I could simulate a fight before the session to calibrate its difficulty, and my players could look up items and rules on their own during the game, I'd get back half the time I spend preparing each session."*
+
+#### Camila Rezende — Game developer seeking a new engine
+
+- **Age:** 38
+- **Background:** Game programmer experienced with Unity, Unreal Engine, and Web stacks, working on games and simulators for the studio that employs her, fully remote. Balances her job with home life, her fiancé, and the preparations for her upcoming wedding — time is a precious asset for her. She is currently building a new mobile MMORPG that will run on the Web, and needs a small, lean engine to accelerate that project.
+- **Goals and motivations:** Wants ready-made, reliable rule systems and validators — since this will run in production — with easy integration into a Web-based stack.
+- **Pain points:** Existing off-the-shelf engines tend to be too large and still require significant adjustments to integrate into her project; many also lack documentation or any real quality guarantee.
+- **Definition of success:** Finding an engine that is reliable and flexible enough to fit her game without requiring extensive adjustments.
+- **Quote:** *"I'd like to find an engine that's reliable and flexible enough to fit my game without needing a lot of adjustments — that would give me more time to worry about my personal life."*
+
+---
+
 ### Goals and metrics
 
 | Goal                                                                                    | Metric                                                                                               | Target                                   |

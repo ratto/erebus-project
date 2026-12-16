@@ -43,8 +43,10 @@ Read `docs/prd-erebus-ecosystem.md` (and `docs/prd-erebus-ecosystem.json` if you
 
 Run an interview with the human to refine the **business** details of the feature — not technical implementation details. Ask **one question at a time**, wait for the answer before moving to the next. You don't need to use all 8 if you already have enough clarity before that.
 
+During the interview, reference the PRD's "Proto-personas" section (the beginner Daemon player, the experienced Daemon game master, and the game developer seeking a new engine) to help pin down which user pain the feature actually resolves — e.g., ask whether this feature speaks to the beginner player's need for quick rule lookups, the GM's need to speed up planning, or the developer's need for a reliable, easy-to-integrate engine. Capture the relevant persona(s) and the specific pain point in the SPEC (typically in "Business context" or the User Story line) whenever it sharpens the justification for the feature.
+
 Topics to cover (adapt to the feature, not every question always applies):
-1. Who is the target user/persona for this feature?
+1. Who is the target user/persona for this feature? (consider the PRD's proto-personas as a starting point, if one of them fits)
 2. What business pain or need does it solve? What happens today without it?
 3. What's the expected outcome / success criterion from a business standpoint?
 4. Are there Sistema Daemon-specific business rules involved (see `docs/sistema daemon/`)?

@@ -51,6 +51,8 @@ Read, in this order:
 
 After absorbing the SPEC, HLDs, ADRs, and any Context7 lookups, if there are still **ambiguities, open technical decisions, or missing details** needed to write a sound plan, interview the human. Ask **one question at a time**, wait for the answer before moving to the next. Skip questions you already have a confident answer for from the docs — don't interview just to hit a count.
 
+You can also reference the PRD's "Proto-personas" section (the beginner Daemon player, the experienced Daemon game master, and the game developer seeking a new engine) during this interview to clarify which user pain a technical trade-off is meant to address — this is often useful for prioritizing between competing implementation options. If this surfaces a persona/pain-point connection that isn't already reflected in the SPEC's business framing, flag it to the human and suggest it be added to the SPEC (that update belongs to the `business-analyst` skill, not to this flow).
+
 Topics to probe (adapt to the feature; not all apply every time):
 1. Which sub-project(s) are in scope for this increment (app / api / engine, or a subset)?
 2. Are there existing components, hooks, endpoints, or engine modules this should extend rather than duplicate?
