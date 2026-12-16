@@ -1,0 +1,26 @@
+# Research: [Topic]
+
+**Feature:** [slug, or "n/a" if standalone] · **Requested by:** [human / agent name]
+**Date:** [date YYYY-MM-dd]
+
+## Question / goal
+
+[What this research answers, or what the list/table is meant to support]
+
+## Findings
+
+| Item | Details | Source | Level |
+| --- | --- | --- | --- |
+| [name/entry] | [value(s), rule text, stats...] | [file path + section/field, or URL] | [1 Canonical / 2 Official / 3 Community curated / 4 Community discussion] |
+
+## Known divergences / ambiguities
+
+- [Any documented source conflict, preserved and flagged rather than resolved — e.g. critical-index rounding direction]
+
+## House rule suggestions
+
+[Only if the local base doesn't cover a case — label clearly as a suggestion, never as official rule]
+
+## Sources consulted
+
+- [Full list of files/URLs checked, including ones that turned up nothing, for traceability]
