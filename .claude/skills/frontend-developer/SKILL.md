@@ -71,14 +71,14 @@ After the implementation is in place, write or update **unit and integration tes
 Once tests pass, write a development report in English at:
 
 ```
-docs/reports/[slug]/dev-[slug]-[date YYYYMMdd]-[version].md
+docs/reports/[slug]/frontend-[slug]-[date YYYYMMdd]-[version].md
 ```
 
 - `[slug]` — the feature slug (e.g. `erb-043-custom-dice-rolls`).
 - `[date YYYYMMdd]` — today's date.
 - `[version]` — `01` for the first report on this feature; increment if you produce more than one report for the same feature/date (e.g. after addressing review feedback).
 
-Example: `docs/reports/erb-043-custom-dice-rolls/dev-erb-043-custom-dice-rolls-20261217-01.md`.
+Example: `docs/reports/erb-043-custom-dice-rolls/frontend-erb-043-custom-dice-rolls-20261217-01.md`.
 
 Use the template [templates/dev-report.template.md](templates/dev-report.template.md) — describe what was implemented, the files touched, deviations from the PLAN (if any, and why), the tests written, and their results.
 
