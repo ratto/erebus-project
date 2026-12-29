@@ -97,7 +97,7 @@ Follow the [E2E architecture](#e2e-architecture) and [testing principles](#testi
 
 ### F4. Run the tests
 
-Run every suite relevant to the feature (see [Running the tests](#running-the-tests)), including the existing E2E smoke tests. Record the start date and time.
+Run every suite relevant to the feature (see [Running the tests](#running-the-tests)), including the existing smoke and regression tests. Record the start date and time.
 
 A failure in a test you just wrote: first find out whether the test or the application is wrong. Fix the test if it is wrong; otherwise keep it failing and report the defect.
 
@@ -137,11 +137,12 @@ As described in the app HLD, E2E tests follow the **Page-Object Model (POM)** an
 ```
 tests/
 ├── cypress/
-│   ├── e2e/                     # Test specification files only (.cy.ts)
-│   │   ├── regression/          # Regression tests
-│   │   │   └── checkout.cy.ts
-│   │   └── smoke/               # Smoke tests
-│   │       └── startup.cy.ts
+│   ├── e2e/                     # Feature specs from use cases (.cy.ts)
+│   │   └── checkout.cy.ts
+│   ├── regression/              # Regression tests
+│   │   └── checkout.cy.ts
+│   ├── smoke/                   # Smoke tests
+│   │   └── startup.cy.ts
 │   ├── support/
 │   │   ├── api/                 # Subcutaneous API utilities
 │   │   │   ├── AuthApi.ts
@@ -157,14 +158,14 @@ tests/
 
 The file names above only illustrate the layout. Name files after Erebus features, and don't create an `AuthApi` while the API is public (ADR-005).
 
-- **Specs** (`e2e/`): scenarios and assertions only; no selectors. `smoke/` holds the few checks that the system starts and its critical paths work; `regression/` holds the feature scenarios.
+- **Specs** (`e2e/`, `regression/`, `smoke/`): `.cy.ts` files with scenarios and assertions only; no selectors. `e2e/` holds the feature scenarios written from use cases (happy path and edge cases); `regression/` holds the tests that protect behavior already delivered, including fixed bugs; `smoke/` holds the few checks that the system starts and its critical paths work.
 - **Page objects** (`support/pages/`): one class per page or relevant view, holding selectors and user actions. Select with `data-cy` attributes; if the app lacks them, list the ones needed as a finding and use accessible selectors meanwhile.
 - **API utilities** (`support/api/`): set up and inspect state over HTTP, bypassing the UI.
 - **Fixtures** (`fixtures/`): test data; no secrets or personal data.
 
 ### Setup, if Cypress isn't configured yet
 
-Add `cypress` as a dev dependency, an `e2e` npm script, a `tsconfig.json` for `tests/cypress` (`types: ["cypress", "node"]`) and a `cypress.config.ts` pointing to this layout (`baseUrl`, `specPattern: 'tests/cypress/e2e/**/*.cy.ts'`, `supportFile: 'tests/cypress/support/e2e.ts'`, `fixturesFolder`, screenshot and video folders, both git-ignored). Make sure Vitest doesn't pick up the Cypress specs. Confirm current options with the **Context7 MCP** first, and record the setup in the report.
+Add `cypress` as a dev dependency, an `e2e` npm script, a `tsconfig.json` for `tests/cypress` (`types: ["cypress", "node"]`) and a `cypress.config.ts` pointing to this layout (`baseUrl`, `specPattern: 'tests/cypress/{e2e,regression,smoke}/**/*.cy.ts'`, `supportFile: 'tests/cypress/support/e2e.ts'`, `fixturesFolder`, screenshot and video folders, both git-ignored). Make sure Vitest doesn't pick up the Cypress specs. Confirm current options with the **Context7 MCP** first, and record the setup in the report.
 
 ### Documentation
 

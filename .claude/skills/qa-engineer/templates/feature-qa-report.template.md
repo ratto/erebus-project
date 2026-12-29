@@ -25,7 +25,7 @@
 
 | Project | Suite | Total | Passed | Failed | Skipped | Duration | Status |
 | ------- | ----- | ----- | ------ | ------ | ------- | -------- | ------ |
-| [erebus-app] | [Vitest / Cypress smoke / Cypress regression] | | | | | | [PASS / FAIL / NOT RUN] |
+| [erebus-app] | [Vitest / Cypress e2e / Cypress regression / Cypress smoke] | | | | | | [PASS / FAIL / NOT RUN] |
 
 **Coverage:** [lines / branches / functions per project, or "Not measured" with the reason]
 
@@ -51,7 +51,7 @@
 
 | Use case | Type | Test | Spec file | Result |
 | -------- | ---- | ---- | --------- | ------ |
-| [use case] | [Happy path / Edge case] | [test name] | `tests/cypress/e2e/[...].cy.ts` | [PASS / FAIL / NOT RUN] |
+| [use case] | [Happy path / Edge case] | [test name] | `tests/cypress/[e2e / regression / smoke]/[...].cy.ts` | [PASS / FAIL / NOT RUN] |
 
 ### Supporting files
 

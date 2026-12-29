@@ -24,6 +24,7 @@
 | Project | Suite | Total | Passed | Failed | Skipped | Pass rate | Duration | Status |
 | ------- | ----- | ----- | ------ | ------ | ------- | --------- | -------- | ------ |
 | erebus-app | Vitest (unit/component) | | | | | | | [PASS / FAIL / NOT RUN] |
+| erebus-app | Cypress e2e | | | | | | | |
 | erebus-app | Cypress smoke | | | | | | | |
 | erebus-app | Cypress regression | | | | | | | |
 | erebus-api | Vitest (unit) | | | | | | | |
