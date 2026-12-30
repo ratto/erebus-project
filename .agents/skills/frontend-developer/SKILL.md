@@ -33,17 +33,20 @@ Read, in this order:
 
 Focus on the PLAN's **`erebus-app` block** specifically (views/components, Domain Hooks, Gateways/domain entities, routing/state, files to be written) — that is your scope. Other blocks (`erebus-api`, `erebus-engine`) are informative context only (for the shared contracts you depend on), not work you do.
 
+If a `feature-review` of this feature ended in `MERGE ERRORS`, also read its latest report and the new version of the PLAN, then revise the code and update the tests. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on `feature/[slug]`: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
+
 ### 3. Verify the branch
 
 - Run `git branch --show-current` and confirm you're on `feature/[slug]`.
 - If you're on a different branch, **stop and ask the human** how to proceed — do not switch branches or guess.
 
-### 4. Find and move the Trello card
+### 4. Check the Trello card
 
 Find the feature's card on the Erebus board (via the Trello REST API using `TRELLO_KEY`/`TRELLO_TOKEN` from `.env` — read them, never edit them), matching by the card code embedded in the slug.
 
-- **If the card is in the "On Ready" list/column:** move it to **"Doing"** and continue.
-- **If it's in any other list/column:** tell the human which list it's actually in, ask what to do, and **stop the implementation flow** until they respond — don't assume it's safe to proceed.
+- **In "On Ready":** move it to **"Doing"** and continue.
+- **In "Doing":** leave it where it is and continue.
+- **In any other list:** tell the human which list it is in, ask for guidance, and **stop** until they answer.
 
 ### 5. Implement the PLAN
 

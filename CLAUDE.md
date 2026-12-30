@@ -103,3 +103,68 @@ Versioning each project matters. Each one is versioned independently as `major.m
 - Trello key, secret, and token live in `.env`. These credentials are read-only to you: never modify or copy them, even if the human authorizes it. Only the human may edit `.env`. You may only read or edit `.env.example`.
 - You are permitted to create and edit cards on the Erebus board, including moving them between lists/columns.
 - You may NEVER delete a card on Trello without explicit human authorization for that specific deletion.
+
+### Card labels
+
+Cards are classified with two kinds of labels:
+
+- **Type** — `Bug`, `Feature`, `Chore`, `Docs` or `Test`. Every card has exactly one type label.
+- **Project** — `erebus-app`, `erebus-api` and/or `erebus-engine`. A card may have none, one or several, according to the projects it affects. For example, a `Feature` may affect more than one project at once, while a card specifying documentation to be gathered will probably have no project label.
+
+## Development cycle
+
+Your role is to orchestrate agents that cooperate to deliver a new increment.
+
+| Step | Skill | Output | Trello card |
+|---|---|---|---|
+| 1. Specify the feature, in business terms | `business-analyst` | `SPEC.md` | Checked for first: the existing card is used; if there is none, one is added to **Backlog** as a new User Story |
+| 2. Plan the development | `lead-engineer` | `PLAN.md` and diagrams | Moved to **On Ready** |
+| 3. Implement | `frontend-developer`, `backend-developer` | Code, tests and development reports | Moved from **On Ready** to **Doing** |
+| 4. Assure quality: write E2E tests (when applicable) and verify the tests | `qa-engineer`, in a new agent | E2E tests and QA report | Stays in **Doing** |
+| 5. Verify all the work and validate the merge into `develop` | `feature-review` | Merge review report | Moved to **Done** when the merge is clean |
+
+```mermaid
+graph TD
+    Start([New increment]) --> BA["1. business-analyst<br/>SPEC.md"]
+    BA -->|"card in Backlog"| LE["2. lead-engineer<br/>PLAN.md"]
+    LE -->|"card to On Ready"| DEV["3. frontend-developer and backend-developer<br/>in parallel, with git worktree"]
+    DEV -->|"card to Doing"| QA["4. qa-engineer<br/>E2E tests and QA report"]
+    QA --> FR{"5. feature-review<br/>clean merge into develop?"}
+    FR -->|"yes: card to Done"| Done([Increment ready for develop])
+    FR -->|"no: merge review report"| REV["lead-engineer<br/>new version of PLAN.md"]
+    REV -->|"card stays in Doing"| DEV
+    GD["game-designer"] -.-> BA
+    GD -.-> LE
+```
+
+`architecture` may be used at any step; `verify` and `garbage-collector` run before deployment.
+
+- Steps 1 and 2 interview the human, so run them where the human can answer.
+- In step 3, several agents may be instantiated, one or more per project, each working in its own `git worktree`. Do everything possible to avoid later merge errors against `develop`: respect the shared contracts and sequencing defined in the PLAN.
+- In step 3, each developer checks the card position: in **On Ready**, move it to **Doing**; in **Doing**, leave it; in any other column, ask the human for guidance.
+- `erebus-engine` has no developer skill yet; it will be created later.
+
+### Merge errors
+
+When `feature-review` is interrupted by a merge error, it generates a report and the card stays in **Doing**. Then:
+
+1. `lead-engineer` reviews the PLAN against the report and updates it, generating a new version of the document.
+2. The developers revise the code and update the tests.
+3. The work goes through `qa-engineer` and reaches `feature-review` again. Repeat until the merge is clean.
+
+### Supporting skills
+
+- `game-designer` — may be instantiated at any time during steps 1 and 2, when Sistema Daemon data or rules are needed.
+- `architecture` (Anthropic skill) — may be used by an agent instantiated at any time during the cycle.
+- `verify` and `garbage-collector` — assure the quality of the product before deployment.
+
+### Token usage
+
+Every project skill except `architecture` produces a document (such as the SPEC or the PLAN) or a report. Every time you instantiate an agent or use a skill, record in that document or report, in its final chapter **Token usage**: the model used, input tokens, output tokens, duration and approximate cost in US dollars.
+
+- One row per agent or skill run. A run that produces no document of its own (e.g. `architecture`) is recorded in the document of the step that requested it.
+- Take the figures from measured data: the usage reported for the agent, or the session or subagent transcript (`.jsonl` files under `~/.claude/projects/`, which record model, usage and timestamp per request; count each request only once).
+- Input tokens include cache writes and cache reads. Price each category at its own rate and state the pricing source.
+- **Never estimate or invent token counts.** Write `Not available` for a figure you cannot measure.
+- Figures cover the run up to the moment they are collected, right before the document is saved.
+- When a later run updates a document, add a row; don't overwrite earlier ones.

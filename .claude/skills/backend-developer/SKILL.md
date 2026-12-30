@@ -45,6 +45,8 @@ Read, in this order:
 
 Your scope is the PLAN's **`erebus-api` block**. The other blocks are context for shared contracts only. If the PLAN contradicts the HLD or an ADR, tell the human and ask how to proceed.
 
+If a `feature-review` of this feature ended in `MERGE ERRORS`, also read its latest report and the new version of the PLAN, then revise the code and update the tests. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on `feature/[slug]`: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
+
 ### 3. Verify the branch
 
 Check **both** repositories with `git branch --show-current` (at the root and inside `erebus-api/`). Both must be on `feature/[slug]` before anything is changed.

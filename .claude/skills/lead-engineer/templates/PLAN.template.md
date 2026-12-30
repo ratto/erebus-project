@@ -2,6 +2,7 @@
 
 **Card:** [card code] · **Slug:** [slug] · **Branch:** feature/[slug]
 **Status:** Draft
+**Version:** 01
 **Date:** [date YYYY-MM-dd]
 **Spec:** [SPEC.md](SPEC.md)
 
@@ -125,3 +126,20 @@ src/adapters/XBinding.cpp      -> native binding exposed to erebus-api
 ## Open technical questions
 
 - [anything still unresolved after the interview, if any]
+
+## Version history
+
+| Version | Date | Change | Merge review report |
+| ------- | ---- | ------ | ------------------- |
+| 01 | [date] | Initial plan | n/a |
+
+## Token usage
+
+[One row per agent or skill run, following "Token usage" in `CLAUDE.md`. Use measured figures only; write "Not available" otherwise.]
+
+| Activity | Agent / skill | Model | Input tokens | Output tokens | Duration | Approx. cost (USD) |
+| -------- | ------------- | ----- | ------------ | ------------- | -------- | ------------------ |
+| [what was done] | [name] | [model ID] | | | | |
+| **Total** | | | | | | |
+
+**Pricing source:** [where the rates came from, or "Not available"]

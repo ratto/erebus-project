@@ -41,3 +41,14 @@ so that [the pain the feature solves].
 ## Open questions
 
 - [what still needs a decision before implementation]
+
+## Token usage
+
+[One row per agent or skill run, following "Token usage" in `CLAUDE.md`. Use measured figures only; write "Not available" otherwise.]
+
+| Activity | Agent / skill | Model | Input tokens | Output tokens | Duration | Approx. cost (USD) |
+| -------- | ------------- | ----- | ------------ | ------------- | -------- | ------------------ |
+| [what was done] | [name] | [model ID] | | | | |
+| **Total** | | | | | | |
+
+**Pricing source:** [where the rates came from, or "Not available"]

@@ -76,4 +76,15 @@
 ## Next steps
 
 - [APPROVED: PR from the review branch to develop, pending confirmation / opened at link]
-- [MERGE ERRORS: who fixes what, then run /feature-review [slug] again]
+- [MERGE ERRORS: /lead-engineer revises the PLAN, the developers fix code and tests, /qa-engineer validates, then run /feature-review [slug] again]
+
+## Token usage
+
+[One row per agent or skill run, following "Token usage" in `CLAUDE.md`. Use measured figures only; write "Not available" otherwise.]
+
+| Activity | Agent / skill | Model | Input tokens | Output tokens | Duration | Approx. cost (USD) |
+| -------- | ------------- | ----- | ------------ | ------------- | -------- | ------------------ |
+| [what was done] | [name] | [model ID] | | | | |
+| **Total** | | | | | | |
+
+**Pricing source:** [where the rates came from, or "Not available"]

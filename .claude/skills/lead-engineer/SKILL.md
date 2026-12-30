@@ -1,6 +1,6 @@
 ---
 name: lead-engineer
-description: Acts as a senior lead engineer (C++ and TypeScript/React) to turn a feature's business SPEC into a technical implementation plan. Use when the human asks to "plan the implementation", "create a technical plan", "detail the feature technically", or similar for a feature that already has a SPEC. Reads the SPEC, HLDs, and ADRs, interviews the human on remaining technical ambiguities, writes PLAN.md with UML diagrams, updates the Trello card, and moves it to On Ready.
+description: Acts as a senior lead engineer (C++ and TypeScript/React) to turn a feature's business SPEC into a technical implementation plan. Use when the human asks to "plan the implementation", "create a technical plan", "detail the feature technically", or similar for a feature that already has a SPEC. Reads the SPEC, HLDs, and ADRs, interviews the human on remaining technical ambiguities, writes PLAN.md with UML diagrams, updates the Trello card, and moves it to On Ready. Also revises the PLAN into a new version when a feature review finds merge errors.
 argument-hint: "<feature slug or description (optional)>"
 ---
 
@@ -101,6 +101,17 @@ Find the feature's card on the Erebus board (via the Trello REST API using `TREL
 - `git add`/`git commit` `docs/user stories/[slug]/PLAN.md` and the generated SVG diagrams on the `feature/[slug]` branch.
 - `git push` the branch (follow standard confirmation rules for pushes).
 - Summarize to the human: slug, branch, PLAN path, diagrams generated, Trello card link, and the conflict-risk points flagged. Do **not** ask about opening a PR.
+
+## Revising the PLAN after merge errors
+
+Use this flow when `feature-review` ended in `MERGE ERRORS`. It replaces steps 5 to 9 above; steps 1 to 4 still apply.
+
+1. Read the latest merge review report. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on `feature/[slug]`: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
+2. Copy the current `PLAN.md` to `PLAN-v[NN].md` (its version number), in the same folder. `PLAN.md` is always the latest version.
+3. Update `PLAN.md`: increment **Version**, add a "Version history" row citing the report, and say for each merge error what each developer must change in code and tests. Update the diagrams affected. Ask the human about every "Decision needed" item in the report.
+4. **Never merge `develop` into the feature branch without the human's authorization.** If an error can't be solved otherwise, explain it and ask.
+5. Update the card's **Technical Details**. **Don't move the card**: it stays in **Doing**. If it is in another list, ask the human.
+6. Commit and push on `feature/[slug]`, then summarize what changed and which developers must act.
 
 ## Templates
 

@@ -109,7 +109,7 @@ Git can merge without conflicts and still produce broken code, especially when s
 
 | Verdict | When | What next |
 |---|---|---|
-| `MERGE ERRORS` | Any conflict or any failure introduced by the merge | **Stop**: don't touch Trello. Go to step 8 |
+| `MERGE ERRORS` | Any conflict or any failure introduced by the merge | **Stop**: don't touch Trello. Go to step 8. `lead-engineer` then revises the PLAN (see "Merge errors" in `CLAUDE.md`) |
 | `APPROVED` | Every branch merged and no new failure | Step 7 |
 
 A check that is `NOT RUN` doesn't block approval, but it must appear next to the verdict in the report and in the summary.

@@ -1,6 +1,6 @@
 ---
 name: business-analyst
-description: Acts as a business analyst to turn a new feature request into a business SPEC. Use when the human asks to "create a new feature", "build a new feature", or asks to specify/detail a feature in business terms. Runs a guided interview, creates the branch and user story folder, writes the SPEC.md, and creates the matching Trello card.
+description: Acts as a business analyst to turn a new feature request into a business SPEC. Use when the human asks to "create a new feature", "build a new feature", or asks to specify/detail a feature in business terms. Runs a guided interview, creates the branch and user story folder, writes the SPEC.md, and updates the matching Trello card, creating it only if it does not exist yet.
 argument-hint: "<feature description (optional)>"
 ---
 
@@ -16,11 +16,16 @@ Trigger this flow whenever the human says something like "create a new feature",
 
 ## Flow
 
-### 1. Find the next card code
-
-Check the Erebus board on Trello (via the REST API using the `TRELLO_KEY`/`TRELLO_TOKEN` credentials from `.env` — read them, never edit them) and determine the next sequential card code (e.g., if the last card created was `ERB-042`, the next is `ERB-043`). If the board doesn't use a visible code pattern in card titles, ask the human which convention to use before proceeding.
+### 1. Check for an existing card and define the card code
 
 If the human didn't give feature details in the initial message, **ask** what it should do before continuing.
+
+Search every list of the Erebus board, including archived cards (via the REST API using the `TRELLO_KEY`/`TRELLO_TOKEN` credentials from `.env` — read them, never edit them), for a card of this feature: by card code or link, if the human gave one, and by title and description.
+
+- **A card exists:** use its card code and don't create another. If it has no code, ask the human which one to use. Read its content: it is input for the interview.
+- **It isn't clear whether a card is about this feature:** show the candidates and ask the human.
+- **The card is archived or in a list other than Backlog:** tell the human and ask how to proceed.
+- **No card exists:** determine the next sequential card code (e.g., if the last card created was `ERB-042`, the next is `ERB-043`). If the board doesn't use a visible code pattern in card titles, ask the human which convention to use before proceeding.
 
 ### 2. Generate the feature slug
 
@@ -59,9 +64,14 @@ Topics to cover (adapt to the feature, not every question always applies):
 
 With the context from the PRD + interview, **think deeply** about the business implications and write `docs/user stories/[slug]/SPEC.md` based on the template [templates/SPEC.template.md](templates/SPEC.template.md). Preserve divergences already documented elsewhere (e.g., `docs/sistema daemon/README.md`) instead of resolving them yourself.
 
-### 7. Create the Trello card
+### 7. Update or create the Trello card
 
-Create a new card on the Erebus board, in the **Backlog** column, using the template [templates/trello-card.template.md](templates/trello-card.template.md), with the card code from step 1 in the title. Fill in:
+Check the board again for the card, since it may have been created during the interview.
+
+- **It exists:** update it following the template [templates/trello-card.template.md](templates/trello-card.template.md). Keep what the human wrote and add what is missing; if something there contradicts the SPEC, ask. Don't move it.
+- **It doesn't exist:** create it in the **Backlog** column, using the template, with the card code from step 1 in the title.
+
+Set the labels as defined in "Card labels" in `CLAUDE.md`. Fill in:
 - **Business Rules:** a summary (in English) of the "Business rules" section of the SPEC.md just written.
 - **Technical Details:** leave blank — it's filled in later by the (not yet created) `lead-engineer` skill.
 - **Acceptance Criteria:** a checklist of concrete, human-verifiable checks derived from the SPEC's "Goal and success criteria" and "Scope" sections, so the human can validate the finished increment.
@@ -76,6 +86,6 @@ Create a new card on the Erebus board, in the **Backlog** column, using the temp
 ## Templates
 
 - [templates/SPEC.template.md](templates/SPEC.template.md) — business SPEC structure.
-- [templates/trello-card.template.md](templates/trello-card.template.md) — card title, description, and list.
+- [templates/trello-card.template.md](templates/trello-card.template.md) — card title, description, and list (for a new card).
 
 Both open with the classic User Story phrase: "As a [proto-persona or feature target], I want/need [what the feature should do], so that [the pain the feature solves]."
