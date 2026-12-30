@@ -10,6 +10,8 @@ You act as the **Business Analyst** for the Erebus project. Your job is not to w
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization.
 
+> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository.
+
 ## When to trigger
 
 Trigger this flow whenever the human says something like "create a new feature", "I want to build a new feature", "let's spec out [something]", or passes `$ARGUMENTS` describing a new feature.
@@ -36,7 +38,7 @@ Example: card `ERB-043` about "allow custom dice rolls" → `erb-043-custom-dice
 ### 3. Check/create the branch and the user story folder
 
 - Run `git branch -a` and look for a branch matching `feature/[slug]`.
-- If it **doesn't exist**, create it from `release` without switching any checkout: `git fetch`, then `git branch --no-track feature/[slug] origin/release`.
+- If it **doesn't exist**, create it from `main`, the base of every branch in this repository, without switching any checkout: `git fetch`, then `git branch --no-track feature/[slug] origin/main`.
 - If it already exists, tell the human you're reusing it.
 - Check it out as "Parallel work" in `CLAUDE.md` says: in the main checkout only if no other agent may be working in the repository; otherwise in a worktree. Branches of the sub-projects are created later by `lead-engineer`.
 - Check whether the folder `docs/user stories/[slug]` already exists. If not, create it.

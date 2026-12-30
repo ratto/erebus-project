@@ -18,9 +18,9 @@
 
 | # | Repository | Branch | Commit | Found in | Result |
 |---|---|---|---|---|---|
-| 1 | [repo] | [branch] | [hash] | [PLAN / report / card / name / worktree] | [Merged / Conflict / Already in develop] |
+| 1 | [repo] | [branch] | [hash] | [PLAN / report / card / name / worktree] | [Merged / Conflict / Already in base] |
 
-**Base:** [repo: `origin/develop` @ hash, one line per repository]
+**Base:** [repo: `origin/develop` (`origin/stage` in erebus-project) @ hash, one line per repository]
 **Review branch:** `review/[slug]-[timestamp]` - [pushed in which repositories / not pushed]
 **Order rationale:** [why this order]
 **Left out:** [branches not merged and why, or "None"]
@@ -41,7 +41,7 @@
 
 - **Repository:** [repo]
 - **Type:** [content / modify-delete / rename / add-add / build / lint / test]
-- **Branches:** [branch merged] against [develop or earlier branch]
+- **Branches:** [branch merged] against [base or earlier branch]
 - **Files:** [file:lines]
 - **Commits:** [hash, author and subject of each side]
 
@@ -75,7 +75,7 @@
 
 ## Next steps
 
-- [APPROVED: PR from the review branch to develop, pending confirmation / opened at link]
+- [APPROVED: PR from the review branch to develop (stage in erebus-project), pending confirmation / opened at link]
 - [MERGE ERRORS: /lead-engineer revises the PLAN, the developers fix code and tests, /qa-engineer validates, then run /feature-review [slug] again]
 
 ## Token usage

@@ -9,7 +9,7 @@ This is a meta-repository for the **Erebus** project. It is not itself a buildab
 - `erebus-app/` — React 19 + Vite + TypeScript frontend.
 - `erebus-api/` — Node.js + TypeScript backend (ES modules, currently just scaffolding — no source files yet beyond config).
 - `erebus-engine/` — C/C++ project (identified by its `.gitignore`: CMake build dirs, `vcpkg_installed/`, compiled objects). No source files exist yet.
-- `docs/` — design references shared across sub-projects: `docs/adrs/` (architecture decision records), `docs/user stories/` (currently empty), and `docs/sistema daemon/` (see below).
+- `docs/` — design references shared across sub-projects: the PRD, `docs/system-design.md` (how the three projects work together), one HLD per project, `docs/adrs/` (architecture decision records), `docs/user stories/` (currently empty), and `docs/sistema daemon/` (see below).
 
 The root `.gitignore` excludes `/erebus-api`, `/erebus-app`, `/erebus-engine` — the root repo intentionally does not track their contents; each is developed and committed independently from within its own directory.
 
@@ -66,6 +66,24 @@ Stack notes:
 - Build tooling is Vite 8 using the Rolldown-based toolchain (`@rolldown/plugin-babel`, `@vitejs/devtools-rolldown`) rather than the classic Rollup-based Vite.
 - TypeScript project is split: `tsconfig.app.json` (app code) and `tsconfig.node.json` (Vite config), referenced from the root `tsconfig.json`.
 
+Source layout: each component or hook has its own folder, with its Vitest tests beside the code.
+
+```
+src/
+├── components/
+│   └── general/
+│       └── ErebusButton/
+│           ├── index.tsx
+│           └── index.spec.ts    # component tests
+└── hooks/
+    └── weapon/                  # useWeapon hook, with methods such as searchWeapons
+        ├── index.ts
+        └── index.test.ts        # unit tests
+```
+
+- `index.spec.ts` holds component tests and `index.test.ts` holds unit tests. Use the `.tsx` extension when the test contains JSX.
+- `tests/` holds only the Cypress tests.
+
 ## erebus-api (backend)
 
 - ES modules (`"type": "module"`), TypeScript `module: nodenext` / `target: esnext`.
@@ -78,15 +96,17 @@ Empty scaffold (only `.gitignore`, targeting a CMake + vcpkg C/C++ toolchain). N
 
 ## CI/CD workflow
 
-Each project (`erebus-app`, `erebus-api` and `erebus-engine`) has its own GitHub repository, and each of those repositories has 3 main branches:
+Each project (`erebus-app`, `erebus-api` and `erebus-engine`) has its own GitHub repository, and each of those repositories has 3 main branches (`erebus-project` follows a [different flow](#erebus-project-root-repository)):
 
 - `main` — production code.
 - `release` — staging code, being prepared to go to production.
 - `develop` — development code, may be highly unstable.
 
-**NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release` OR `develop`.** Agents may only open pull requests targeting them.
+**NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release`, `develop` OR `stage`, IN ANY REPOSITORY.** Agents may only open pull requests targeting them.
 
 ### Branch lifecycle
+
+In `erebus-app`, `erebus-api` and `erebus-engine`:
 
 | Work type | Create the new branch from | Open the PR to | Notes |
 |---|---|---|---|
@@ -95,6 +115,16 @@ Each project (`erebus-app`, `erebus-api` and `erebus-engine`) has its own GitHub
 | Other (chore, docs, test, ...) | `release` | `release` | |
 
 Branches are named `[type]/[slug]`, with type `feature`, `bugfix`, `chore`, `docs` or `test`, and use the same name in every repository the work touches. `lead-engineer` creates them.
+
+### erebus-project (root repository)
+
+The root repository has only two main branches, `main` and `stage`, and one flow for every type of work (feature, bug, chore, docs, test or any other):
+
+1. Create the branch from `main`.
+2. Open the PR to `stage`.
+3. The human then opens the PR from `stage` to `main`.
+
+`release` and `develop` are not part of this flow: where a rule or skill uses those branches, it means the three projects above.
 
 ### Parallel work
 
@@ -115,6 +145,8 @@ Branches are named `[type]/[slug]`, with type `feature`, `bugfix`, `chore`, `doc
 - **Files missing from worktrees:** `.env` and `docs/sistema daemon/` are git-ignored. Read them from the main working directory of this repository.
 
 ### Releases (human only)
+
+This section and the next one apply to `erebus-app`, `erebus-api` and `erebus-engine`.
 
 The human ships each new version: opens a PR from each branch going into the release to `release`, validates everything, and then deploys to `main`.
 
@@ -145,6 +177,12 @@ Cards are classified with two kinds of labels:
 - **Type** — `Bug`, `Feature`, `Chore`, `Docs` or `Test`. Every card has exactly one type label.
 - **Project** — `erebus-app`, `erebus-api` and/or `erebus-engine`. A card may have none, one or several, according to the projects it affects. For example, a `Feature` may affect more than one project at once, while a card specifying documentation to be gathered will probably have no project label.
 
+Whoever creates a card sets its labels at creation:
+
+- Read the board's labels first (`GET /1/boards/nGuGtQsM/labels`) and match them by name. Send their ids in `idLabels`.
+- If a label is missing from the board, tell the human instead of creating the card without it.
+- When you find an existing card for the same subject, add the labels it lacks. Don't remove or replace a label a human set; if one looks wrong, tell the human.
+
 ## Development cycle
 
 Your role is to orchestrate agents that cooperate to deliver a new increment.
@@ -155,7 +193,7 @@ Your role is to orchestrate agents that cooperate to deliver a new increment.
 | 2. Plan the development and create the branches of the affected projects | `lead-engineer` | `PLAN.md`, diagrams and branches | Project labels set; moved to **On Ready** |
 | 3. Implement | `frontend-developer`, `backend-developer` | Code, tests and development reports | Moved from **On Ready** to **Doing** |
 | 4. Assure quality: write E2E tests (when applicable) and verify the tests | `qa-engineer`, in a new agent | E2E tests and QA report | Stays in **Doing** |
-| 5. Verify all the work and validate the merge into `develop` | `feature-review` | Merge review report | Moved to **Done** when the merge is clean |
+| 5. Verify all the work and validate the merge into `develop` (`stage` in `erebus-project`) | `feature-review` | Merge review report | Moved to **Done** when the merge is clean |
 
 ```mermaid
 graph TD
@@ -193,12 +231,12 @@ graph TD
 
 ### Bug cycle
 
-`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test. Everything after that is human: testing, the PR to `main` and the later merges. `qa-engineer` and `feature-review` are not part of it.
+`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test. Everything after that is human: testing, the PR to `main` (to `stage` in `erebus-project`) and the later merges. `qa-engineer` and `feature-review` are not part of it.
 
 ### After Done (human only)
 
 1. Validates the increment using the checklist on the Trello card.
-2. Opens a PR from the branch to `release`, resolving any merge conflicts first.
+2. Opens a PR from the branch to `release`, resolving any merge conflicts first. In `erebus-project`, the PR goes to `stage`, and then from `stage` to `main`.
 3. Tests the version in `release`: the block of increments delivered.
 4. Once verified (`verify`) and validated (`garbage-collector`), takes the new minor version to `main`, which deploys it.
 

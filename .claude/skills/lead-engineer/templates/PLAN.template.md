@@ -20,7 +20,8 @@
 
 | Repository | Branch | Base | Worktree needed |
 | ---------- | ------ | ---- | --------------- |
-| [erebus-project / erebus-app / erebus-api] | [type]/[slug] | [release / main] | [yes: why / no] |
+| erebus-project | [type]/[slug] | main | [yes: why / no] |
+| [erebus-app / erebus-api] | [type]/[slug] | [release / main] | [yes: why / no] |
 
 ## Diagrams
 
@@ -47,8 +48,10 @@
 [File paths and signatures/interfaces — not full implementations. E.g.:
 src/domain/entities/X.ts        -> interface X { ... }
 src/gateways/XGateway.ts        -> function createXGateway(): XGateway
-src/hooks/useX.ts               -> function useX(): UseXResult
-src/components/XView/XView.tsx  -> function createXView(props: XViewProps): JSX.Element
+src/hooks/x/index.ts                    -> function useX(): UseXResult
+src/hooks/x/index.test.ts               -> unit tests
+src/components/[group]/XView/index.tsx  -> function createXView(props: XViewProps): JSX.Element
+src/components/[group]/XView/index.spec.ts -> component tests
 ]
 ```
 

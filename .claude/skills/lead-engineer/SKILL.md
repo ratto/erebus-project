@@ -12,6 +12,8 @@ You act as the **Lead Engineer** for the Erebus project — a senior engineer de
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization.
 
+> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository.
+
 ## When to trigger
 
 Trigger this flow whenever the human says something like "plan this feature", "write the technical plan for [feature]", "detail [feature] technically", or passes `$ARGUMENTS` naming a feature/slug.
@@ -32,8 +34,8 @@ Look for `docs/user stories/[slug]/SPEC.md`.
 
 ### 3. Check the card and the root branch
 
-- Find the card on the Erebus board (Trello REST API with `TRELLO_KEY`/`TRELLO_TOKEN` from the `.env` in the main working directory). Its type label gives the branch type and base (see "Branch lifecycle" in `CLAUDE.md`).
-- The root repository needs `[type]/[slug]`. For a feature, `business-analyst` already created it. Otherwise create it without switching: `git fetch`, then `git branch --no-track [type]/[slug] origin/[base]`.
+- Find the card on the Erebus board (Trello REST API with `TRELLO_KEY`/`TRELLO_TOKEN` from the `.env` in the main working directory). Its type label gives the branch type and, in the sub-projects, the base (see "Branch lifecycle" in `CLAUDE.md`).
+- The root repository needs `[type]/[slug]`. For a feature, `business-analyst` already created it. Otherwise create it without switching: `git fetch`, then `git branch --no-track [type]/[slug] origin/main`. In this repository the base is always `main`, for every type of work.
 - Check it out as "Parallel work" in `CLAUDE.md` says: in the main checkout only if no other agent may be working in the repository; otherwise in a worktree.
 
 `PLAN.md` and all diagrams produced in this flow are saved in `docs/user stories/[slug]/`, on that branch.
@@ -124,7 +126,7 @@ Use this flow when `feature-review` ended in `MERGE ERRORS`. It replaces steps 5
 1. Read the latest merge review report. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on the story branch: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
 2. Copy the current `PLAN.md` to `PLAN-v[NN].md` (its version number), in the same folder. `PLAN.md` is always the latest version.
 3. Update `PLAN.md`: increment **Version**, add a "Version history" row citing the report, and say for each merge error what each developer must change in code and tests. Update the diagrams affected. Ask the human about every "Decision needed" item in the report.
-4. **Never merge `develop` into the feature branch without the human's authorization.** If an error can't be solved otherwise, explain it and ask.
+4. **Never merge `develop` (or `stage`, in the root repository) into the feature branch without the human's authorization.** If an error can't be solved otherwise, explain it and ask.
 5. Update the card's **Technical Details**. **Don't move the card**: it stays in **Doing**. If it is in another list, ask the human.
 6. Commit and push on `[type]/[slug]`, then summarize what changed and which developers must act.
 

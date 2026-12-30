@@ -1,6 +1,6 @@
 ### HLD: Erebus App (Frontend Client)
 
-Version: 1.0
+Version: 1.1 (updated 2026-12-30)
 Date: 2026-12-13
 Owner: Pedro Paixão
 
@@ -33,7 +33,7 @@ Main Technologies
 - i18n (internationalization)
 - Zod (validation of PUT payloads)
 - TanStack Query (compendium data cache on top of the Gateways)
-- Vitest (unit and component tests, London style, mock-heavy)
+- Vitest (unit and component tests, London style, mock-heavy), placed beside the code: `index.spec.ts` for components, `index.test.ts` for hooks and other modules
 - Cypress (E2E tests: smoke, regression, functional; Page-Object-Model architecture)
 
 Adopted Patterns
@@ -98,14 +98,16 @@ Source of Truth
 ### Public Interfaces
 | Name | Kind | Protocol | Exposure | SLAs/Limits |
 | ---- | ---- | ---------- | --------- | ------------- |
-| EnhancementsGateway | API | REST (Axios) | Internal (erebus-api consumption) | p95 < 300 ms |
-| SkillsGateway | API | REST (Axios) | Internal | p95 < 300 ms |
-| MeleeWeaponsGateway | API | REST (Axios) | Internal | p95 < 300 ms |
-| RangedWeaponsGateway | API | REST (Axios) | Internal | p95 < 300 ms |
-| FirearmsGateway | API | REST (Axios) | Internal | p95 < 300 ms |
-| MagicGateway | API | REST (Axios) | Internal | p95 < 300 ms |
-| DefensiveEquipmentGateway | API | REST (Axios) | Internal | p95 < 300 ms |
-| CharactersGateway | API | REST (Axios) | Internal | p95 < 500 ms (GET) / p95 < 800 ms (PUT) |
+| EnhancementsGateway | API | REST (Axios) | Internal (erebus-api consumption) | p95 < 150 ms |
+| SkillsGateway | API | REST (Axios) | Internal | p95 < 150 ms |
+| MeleeWeaponsGateway | API | REST (Axios) | Internal | p95 < 150 ms |
+| RangedWeaponsGateway | API | REST (Axios) | Internal | p95 < 150 ms |
+| FirearmsGateway | API | REST (Axios) | Internal | p95 < 150 ms |
+| MagicGateway | API | REST (Axios) | Internal | p95 < 150 ms |
+| DefensiveEquipmentGateway | API | REST (Axios) | Internal | p95 < 150 ms |
+| CharactersGateway | API | REST (Axios) | Internal | p95 < 150 ms |
+
+Limits are the erebus-api response time targets set in the PRD, measured at the API. The network time between client and API is not included.
 
 ---
 
@@ -120,7 +122,7 @@ Applied Techniques
 
 Availability Target
 - 99.9% for app delivery (static hosting on CDN)
-- 99.9% expected from erebus-api from the client's perspective
+- 98% for erebus-api (per PRD)
 
 ---
 
@@ -192,7 +194,9 @@ Dashboards and Alerts
 
 ### ADRs and Next Steps
 Associated ADRs
-- No formal ADR registered yet; architectural decisions documented in this HLD
+- [ADR-004](adrs/ADR-004-no-server-side-persistence-for-custom-data.md): no server-side persistence of custom or transient data
+- [ADR-005](adrs/ADR-005-public-api-no-authentication.md): public API with no authentication
+- [ADR-007](adrs/ADR-007-app-mvvm-factory-pattern.md): MVVM with factory-pattern components and Domain Hooks
 
 Pending Decisions
 - Final hosting environment (Netlify, Hostinger, or AWS) for erebus-app and erebus-api

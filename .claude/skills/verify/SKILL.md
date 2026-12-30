@@ -12,7 +12,7 @@ Run the real application, use it as an end user would, try to break it, and repo
 
 > **YOU DON'T FIX BUGS.** Find them, record them and report them. Don't change application code.
 
-> **NEVER WORK DIRECTLY ON `main` OR `release`.** No edits, commits or pushes on either, in any repository.
+> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository.
 
 > The Trello and `.env` guardrails in `CLAUDE.md` apply in full: only the **Erebus** board, never edit/copy `.env` credentials, never print them, never delete a card without explicit authorization.
 
@@ -29,7 +29,7 @@ Use before handing off any change in behavior. Skip it for docs-only or test-onl
 1. Identify the change to verify (diff, commits, PLAN or development report) and which projects it touches: `erebus-app`, `erebus-api`, `erebus-engine`. Each is its own git repository, as is the root meta-repo.
 2. Run `git branch --show-current` and `git status` in the root and in each project involved.
 3. Show the human the current branches, **ask which branch to work on**, and suggest a name such as `chore/[slug]`. Wait for the answer.
-4. **Every new branch is created from `release`** (`git fetch origin`, then `git switch -c [branch] --no-track origin/release`). If a repository has no `release` branch, **stop and ask the human**; don't fall back to `main` or another base on your own. If another agent may be working in the repository, create the branch in a worktree instead (see "Parallel work" in `CLAUDE.md`).
+4. **Every new branch is created from `main` in the root repository and from `release` in the sub-projects** (`git fetch origin`, then `git switch -c [branch] --no-track origin/[base]`). If a repository doesn't have that branch, **stop and ask the human**; don't fall back to another base on your own. If another agent may be working in the repository, create the branch in a worktree instead (see "Parallel work" in `CLAUDE.md`).
 5. If the change under test is not in `release` yet (it lives in a feature branch or is uncommitted), a new branch from `release` would not contain it. Say so and ask how to proceed; never stash, discard or merge on your own. The branch that receives the report (root repository) and the branch that holds the code under test may differ; record both.
 
 Record the branch and commit hash of everything you run.
@@ -76,8 +76,9 @@ For each distinct root cause:
 2. **Search for an existing record** by symptom, error message and component:
    - Trello: cards in every list of the Erebus board, including archived ones (REST API with `TRELLO_KEY`/`TRELLO_TOKEN` from `.env`).
    - GitHub: open and closed issues in `ratto/erebus-project`, `ratto/erebus-app`, `ratto/erebus-api` and `ratto/erebus-engine` (`gh issue list --repo [repo] --state all --search "[terms]"`, or the GitHub API if `gh` isn't available). If a repository can't be searched, say so in the report; don't report it as searched.
-3. **An open card or issue already exists:** don't create another; link it in the report.
+3. **An open card or issue already exists:** don't create another; link it in the report. If the card lacks its type label or the label of a project where you saw the bug, add it.
 4. **None exists:** create a bug card in the **Backlog** list. A closed or done record of the same bug means a regression: create a new card and link the old one.
+5. **Labels** (see "Card labels" in `CLAUDE.md`): a new card gets the type label `Bug` and one project label for each project where the bug resides (`erebus-app`, `erebus-api`, `erebus-engine`). They must match the **Projects** line of the description. If the project is only your best guess, label it and say so in the card.
 
 Card title: `[next card code] - [Bug] [short description]`. Card description:
 
@@ -110,7 +111,7 @@ Stop **only what you started**, using the list from step 1, and **confirm it sto
 
    The date and time are when the verification started, e.g. `health-check-202612290942.md`. Never overwrite an earlier report.
 2. Include exactly what you ran and what you saw, and **list everything you did not test**. A result you didn't observe is never a pass.
-3. Confirm you're not on `main` or `release`, then commit and push the report in the root repository (follow standard confirmation rules for pushes).
+3. Confirm you're not on `main`, `release`, `develop` or `stage`, then commit and push the report in the root repository (follow standard confirmation rules for pushes).
 4. Summarize to the human: what was verified, the verdict, bugs with their card or issue links, what was not tested, what you stopped, the report path and the commit. Do **not** ask about opening a PR.
 
 ## Templates

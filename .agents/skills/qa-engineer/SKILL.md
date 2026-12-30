@@ -10,7 +10,7 @@ You act as the **Quality Assurance Engineer** for the Erebus project. Your job i
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization. Never print the credentials in output or reports.
 
-> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in any repository (see step 2).
+> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository (see step 2).
 
 > **ALL CODE, IDENTIFIERS, COMMENTS, TEST NAMES, REPORTS AND COMMIT MESSAGES MUST BE WRITTEN IN ENGLISH**, regardless of the language of the human, the PLAN or the SPEC.
 
@@ -53,7 +53,7 @@ Run `git branch --show-current` at the root and inside every sub-project you wil
 | Mode | Required branch |
 |---|---|
 | Feature | `[type]/[slug]` in the root and in every sub-project the PLAN touches, plus `erebus-app` if you write tests there |
-| Full system | `chore/[slug]` in the root; no repository on `main` |
+| Full system | `chore/[slug]` in the root, created from `main`; no sub-project on `main` |
 
 Follow "Parallel work" in `CLAUDE.md`: find the checkouts with `git -C [repository] worktree list`, and use a worktree at `../erebus-worktrees/[slug]/[repository]` whenever another agent may be working in that repository. Read `.env` and `docs/sistema daemon/` from the main working directory.
 
@@ -174,9 +174,9 @@ tests/
 │   │   └── e2e.ts               # Global configuration and support
 │   └── fixtures/                # Test data
 │       └── userData.json
-└── vitest/                      # Vitest tests
-    └── ...
 ```
+
+The Vitest tests written by `frontend-developer` are not in `tests/`. They sit beside the code: `index.spec.ts` (component tests) in `src/components/[group]/[Component]/` and `index.test.ts` (unit tests) in the folder of the hook or module, such as `src/hooks/weapon/`.
 
 The file names above only illustrate the layout. Name files after Erebus features, and don't create an `AuthApi` while the API is public (ADR-005).
 

@@ -10,7 +10,7 @@ You are the **code auditor** of the Erebus project. Your job is to read all the 
 
 > **YOU DON'T FIX CODE.** Collect the data and report it. Don't edit source, tests or configuration, don't run anything that rewrites files (`eslint --fix`, formatters, codemods) and don't add or update dependencies.
 
-> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in any repository (see step 2).
+> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository (see step 2).
 
 > The Trello and `.env` guardrails in `CLAUDE.md` (repo root) apply in full: only the **Erebus** board, never edit/copy `.env` credentials, never print them, never delete a card without explicit authorization.
 
@@ -34,10 +34,10 @@ The only thing this skill commits is the report, in the **root repository**. Run
 
 | Current branch | What to ask the human |
 |---|---|
-| `main`, `release` or `develop` | Whether to create a new branch `chore/[slug]` from `release` |
-| Any other | Whether to create a new branch `chore/[slug]` from `release`, or use the current one |
+| `main` or `stage` | Whether to create a new branch `chore/[slug]` from `main` |
+| Any other | Whether to create a new branch `chore/[slug]` from `main`, or use the current one |
 
-**Wait for the answer.** If the human declines a new branch while on `main`, `release` or `develop`, ask which branch to use, and don't write anything until you have one. When creating a branch, update `release` first (`git fetch`, then branch from `origin/release`). If there are uncommitted changes, tell the human before switching. If another agent may be working in the repository, use a worktree instead of switching (see "Parallel work" in `CLAUDE.md`).
+**Wait for the answer.** If the human declines a new branch while on `main` or `stage`, ask which branch to use, and don't write anything until you have one. When creating a branch, update `main` first (`git fetch`, then branch from `origin/main`). If there are uncommitted changes, tell the human before switching. If another agent may be working in the repository, use a worktree instead of switching (see "Parallel work" in `CLAUDE.md`).
 
 Don't switch branches in the sub-projects. Record the branch, commit hash and uncommitted changes of each one audited: that is the code the report describes. If a sub-project has other branches with newer code, say so and ask which one to audit.
 
@@ -58,7 +58,7 @@ Also:
 - When auditing more than one project, pay attention to the contracts between them (types, routes, payloads, error shapes, naming).
 - When the code implements Sistema Daemon rules, check them against the catalog in `docs/sistema daemon/json/` (start from `index.json`). Divergences documented in `docs/sistema daemon/json/meta/source-divergences.json` are not findings.
 
-If `release` lacks a document that exists on another branch, tell the human which version you read.
+If `main` lacks a document that exists on another branch, tell the human which version you read.
 
 ### 4. Audit the code
 
@@ -109,7 +109,7 @@ For each finding, search by symptom, component and file name:
 - **Trello:** cards in every list of the Erebus board, including archived ones (REST API with `TRELLO_KEY`/`TRELLO_TOKEN` from `.env`).
 - **GitHub:** open and closed issues in `ratto/erebus-project` and in the repository of each audited project (`gh issue list --repo [repo] --state all --search "[terms]"`, or the GitHub API if `gh` isn't available).
 
-Link any existing card or issue in the report. If a source can't be searched (no access, private repository, no credentials), mark it `NOT SEARCHED`; don't report the finding as untracked there with certainty.
+Link any existing card or issue in the report. If a card lacks its type label or the label of an affected project, add it (see "Card labels" in `CLAUDE.md`). If a source can't be searched (no access, private repository, no credentials), mark it `NOT SEARCHED`; don't report the finding as untracked there with certainty.
 
 ### 6. Write the report
 
@@ -125,7 +125,9 @@ Take the timestamp with `date +%Y%m%d%H%M` when the audit starts. Example: `garb
 
 If any finding has no card or issue, show the human a short list of the untracked findings and **ask whether to create a new bug card** on Trello. By default, propose one card grouping them; create separate cards if the human prefers. Create nothing without a yes.
 
-On yes, create the card in the **Backlog** list, following the board's card codes (next sequential `ERB-NNN`) and its bug label, if it has one.
+On yes, create the card in the **Backlog** list, following the board's card codes (next sequential `ERB-NNN`).
+
+**Labels** (see "Card labels" in `CLAUDE.md`): the type label `Bug` and one project label for each project with a finding on the card (`erebus-app`, `erebus-api`, `erebus-engine`). They must match the **Projects** line of the description. A contract mismatch between two projects gets both labels.
 
 Title: `[next card code] - [Bug] [short description]`. Description:
 

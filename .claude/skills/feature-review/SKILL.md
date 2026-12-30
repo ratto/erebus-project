@@ -1,16 +1,16 @@
 ---
 name: feature-review
-description: Makes sure a feature or user story has no merge errors before it goes to develop. Reads the ADRs, PLAN and feature reports, finds the branches used in the implementation, merges them into a new branch created from develop, and reports conflicts without resolving them. When the merge is clean, writes the human verification checklist on the Trello card and moves it to Done. Use when the human asks to "review [feature]", "check the merge of [user story]", "is [feature] ready for develop", "integrate the branches of [feature]" or similar.
+description: Makes sure a feature or user story has no merge errors before it goes to develop (stage in erebus-project). Reads the ADRs, PLAN and feature reports, finds the branches used in the implementation, merges them into a new branch created from that base, and reports conflicts without resolving them. When the merge is clean, writes the human verification checklist on the Trello card and moves it to Done. Use when the human asks to "review [feature]", "check the merge of [user story]", "is [feature] ready for develop", "integrate the branches of [feature]" or similar.
 argument-hint: "<feature slug or user story (required)>"
 ---
 
 # /feature-review
 
-You act as the **integration reviewer** of the Erebus project. Your job is to prove that all the branches of a feature merge into `develop` without errors, before anything goes there.
+You act as the **integration reviewer** of the Erebus project. Your job is to prove that all the branches of a feature merge into the integration branch of each repository without errors, before anything goes there.
 
 > **YOU DON'T RESOLVE MERGE ERRORS.** Find them, record them and report them. Don't edit conflicted files, don't use `-X ours`, `-X theirs`, `git checkout --ours/--theirs` or any other automatic resolution, and don't fix code to make a build pass.
 
-> **NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release` OR `develop`.** All merges happen on a new review branch.
+> **NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release`, `develop` OR `stage`.** All merges happen on a new review branch.
 
 > **YOU ARE NOT ALONE.** Other agents may be working in these repositories, possibly in `git worktree`s. Don't switch branches, stash, reset, rebase, pull into or push branches you didn't create, and don't remove worktrees or branches you didn't create.
 
@@ -22,14 +22,14 @@ You act as the **integration reviewer** of the Erebus project. Your job is to pr
 
 ## Repositories involved
 
-Each one is an independent git repository with its own `develop` branch; run each git command in the right one.
+Each one is an independent git repository; run each git command in the right one. **`[base]` below is the integration branch of the repository.**
 
-| Repository | Path | What it usually holds |
-|---|---|---|
-| `erebus-project` (meta-repo) | repo root | SPEC, PLAN, diagrams, reports |
-| `erebus-app` | `erebus-app/` | Frontend code and tests |
-| `erebus-api` | `erebus-api/` | Backend code and tests |
-| `erebus-engine` | `erebus-engine/` | Engine code and tests |
+| Repository | Path | `[base]` | What it usually holds |
+|---|---|---|---|
+| `erebus-project` (meta-repo) | repo root | `stage` | SPEC, PLAN, diagrams, reports |
+| `erebus-app` | `erebus-app/` | `develop` | Frontend code and tests |
+| `erebus-api` | `erebus-api/` | `develop` | Backend code and tests |
+| `erebus-engine` | `erebus-engine/` | `develop` | Engine code and tests |
 
 ## Flow
 
@@ -60,7 +60,7 @@ In **each** repository, collect the candidate branches from:
 - local and remote branches matching the slug or card code (`git branch -a --list "*erb-043*"`);
 - worktrees (`git worktree list`).
 
-For each candidate, record the tip commit, whether it is already in `origin/develop` (`git merge-base --is-ancestor`), and how local and remote compare.
+For each candidate, record the tip commit, whether it is already in `origin/[base]` (`git merge-base --is-ancestor`), and how local and remote compare.
 
 Stop and ask the human when:
 
@@ -76,13 +76,13 @@ Show the human the branches and the merge order you are going to use.
 
 ### 4. Create the review branch and merge
 
-For each repository with branches to merge, create a **new branch from `origin/develop` in a dedicated worktree**, so that no existing checkout changes:
+For each repository with branches to merge, create a **new branch from `origin/[base]` in a dedicated worktree**, so that no existing checkout changes:
 
 ```
-git -C [repo] worktree add --no-track -b review/[slug]-[timestamp] [temporary dir outside the repositories] origin/develop
+git -C [repo] worktree add --no-track -b review/[slug]-[timestamp] [temporary dir outside the repositories] origin/[base]
 ```
 
-If a repository has no `develop` branch, **stop and ask the human**; don't use another base.
+If a repository has no `[base]` branch, **stop and ask the human**; don't use another base.
 
 Inside the worktree, merge one branch at a time, in order:
 
@@ -103,9 +103,9 @@ git -c rerere.enabled=false merge --no-ff --no-edit [branch]
 Git can merge without conflicts and still produce broken code, especially when several agents changed the same file (duplicated declarations or routes, a renamed symbol still used elsewhere, incompatible contracts). Skip this step only for repositories with a failed merge.
 
 1. List the files changed by more than one branch and read their merged version.
-2. Search for leftover conflict markers and run `git diff --check origin/develop...HEAD`.
+2. Search for leftover conflict markers and run `git diff --check origin/[base]...HEAD`.
 3. In each worktree, install dependencies as the project defines (e.g. `npm ci`) and run its build, lint and test commands.
-4. When something fails, run the same command on `origin/develop` alone. A failure that happens there too is **pre-existing**: record it, but it isn't a merge error. A failure that only happens after the merge **is a merge error**, except a test that the QA report records as a defect unrelated to the increment: list it as pre-existing, with its card or issue.
+4. When something fails, run the same command on `origin/[base]` alone. A failure that happens there too is **pre-existing**: record it, but it isn't a merge error. A failure that only happens after the merge **is a merge error**, except a test that the QA report records as a defect unrelated to the increment: list it as pre-existing, with its card or issue.
 
 ### 6. Verdict
 
@@ -144,7 +144,7 @@ Example: `docs/reports/erb-043-custom-dice-rolls/review-erb-043-custom-dice-roll
 3. Remove only the worktrees you created, after checking that nothing in them is unsaved. Delete the review branches that weren't pushed.
 4. Follow standard confirmation rules for pushes.
 5. Summarize to the human: verdict, branches and merge order, errors found and how to solve them, checks not run, card link and column, report path, and the branches and commits pushed.
-6. **Only when `APPROVED`, ask the human** whether to open a PR from `review/[slug]-[timestamp]` to `develop` in each repository that has changes. Open nothing without that confirmation. If `develop` moved since the merge, say so first: the review must run again.
+6. **Only when `APPROVED`, ask the human** whether to open a PR from `review/[slug]-[timestamp]` to `[base]` in each repository that has changes. Open nothing without that confirmation. If `[base]` moved since the merge, say so first: the review must run again.
 
 ## Templates
 

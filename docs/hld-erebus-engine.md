@@ -1,6 +1,6 @@
 ### HLD: Erebus Engine (Rules Library)
 
-Version: 1.0
+Version: 1.1 (updated 2026-12-30)
 Date: 2026-12-15
 Owner: Pedro Paixão
 
@@ -202,8 +202,9 @@ Dashboards and Alerts
 
 ### ADRs and Next Steps
 Associated ADRs
-- No formal ADR registered yet; architectural decisions are documented in this HLD
-- Pending to be formally registered: ADR for choosing a Node Native Adapter (N-API/node-addon-api, in-process embedding) over the WebSocket-based integration described in the PRD and in the erebus-api HLD, which this HLD supersedes for the engine-api integration specifically
+- [ADR-001](adrs/ADR-001-engine-api-integration-via-native-binding.md): erebus-engine embedded through N-API, superseding WebSocket
+- [ADR-002](adrs/ADR-002-engine-cpp-hexagonal-architecture.md): C++ with Hexagonal Architecture
+- [ADR-004](adrs/ADR-004-no-server-side-persistence-for-custom-data.md): no server-side persistence of custom or transient data
 
 Pending Decisions
 - Combat session model: stateless (single synchronous call) vs. stateful (multi-call session with incremental events)
@@ -215,4 +216,3 @@ Next Steps
 - Prototype `CombatSession` to resolve the stateless vs. stateful decision before implementing both combat modes
 - Set up the initial CMake + vcpkg project, including node-addon-api and GoogleTest/GMock dependencies
 - Implement the simplest Use Case group (attribute conversion) first as an end-to-end proof of concept (erebus-api to Node Native Adapter to Use Case to Port to Service to Domain Event to ReturnPort/ReturnAdapter)
-- Formally register the ADR for N-API vs. WebSocket between erebus-api and erebus-engine, and update the erebus-api HLD's Engine Client description to reflect the native embedding model

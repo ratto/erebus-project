@@ -1,6 +1,6 @@
 ### PRD: Erebus Engine Ecosystem (erebus-api, erebus-app, erebus-engine)
 
-Version: 1.0
+Version: 1.1 (updated 2026-12-30)
 Date: 2026-12-13
 Owner: Pedro Paixão
 
@@ -85,7 +85,7 @@ In scope
 - Query API (erebus-api) for the Daemon catalog: weapons, skills, spells, upgrades
 - Client application (erebus-app) for browsing and querying the catalog
 - erebus-engine in C++, hexagonal architecture, agnostic to any external game engine, communicating through interfaces
-- Engine-to-API integration via WebSocket
+- Engine-to-API integration via in-process native binding (N-API), per [ADR-001](adrs/ADR-001-engine-api-integration-via-native-binding.md)
 - Broad test coverage on both fronts, following Martin Fowler's Test Pyramid
 
 Out of scope
@@ -143,7 +143,7 @@ Allows the client to send data for one or more characters to the API, which forw
 
 **Known errors**
 
-- Loss of connection/communication with the engine
+- Engine failure, caught at the native binding boundary and returned as 500
 - Invalid or incomplete input data
 
 **Priority:** High (Must have)
@@ -192,31 +192,31 @@ Allows a standalone attribute conversion calculation using the formula Y = K x 2
 **Known errors**
 
 - Invalid or incomplete input data (same as FR-002)
-- Loss of connection/communication with the engine
+- Engine failure, caught at the native binding boundary and returned as 500
 
 **Priority:** High (Must have)
 
 ---
 
-#### FR-005 Engine-to-API communication via WebSocket
+#### FR-005 Engine-to-API communication via in-process native binding
 
-The API maintains a WebSocket connection with erebus-engine, sending processing requests through ports/interfaces defined by the hexagonal architecture and receiving responses asynchronously.
+erebus-engine is compiled as a native `.node` library and embedded in the erebus-api process via N-API/node-addon-api. The API calls the engine's Use Cases as native function calls, with no network between them. Decided in [ADR-001](adrs/ADR-001-engine-api-integration-via-native-binding.md), which superseded the original WebSocket integration.
 
 **Main flow**
 
-- API opens a WebSocket connection with the engine
-- API sends a processing request through a port/interface
-- Engine processes the request and returns a response asynchronously
-- API receives the result and forwards it to the flow that requested it (e.g. FR-002, FR-004)
+- API resolves the catalog data the request needs
+- API calls the engine's Use Case through the Node Native Adapter
+- Engine processes the request in the same process and returns the result
+- API forwards the result to the flow that requested it (e.g. FR-002, FR-004)
 
 **Alternative flows and exceptions**
 
-- Automatic reconnection with backoff on connection loss (hypothesis)
+- If exceptions at the native boundary cannot be fully contained, engine calls are isolated in a worker thread or child process (contingency)
 
 **Known errors**
 
-- Engine response timeout, returned as 504 / Gateway Timeout (hypothesis)
-- Malformed message between API and engine, discarded with an error log, without dropping the connection (hypothesis)
+- C++ exception inside the engine, caught at the native binding boundary and returned as a controlled error (500), without crashing the API process
+- Invalid or malformed payload, rejected by input validation in the API and, as a second layer, in the engine
 
 **Priority:** High (Must have)
 
@@ -260,7 +260,7 @@ Observability
 Reliability and data integrity
 
 - Deterministic engine calculations: the same input must always produce the same output
-- Integrity of the WebSocket connection between API and engine
+- Failure isolation at the native boundary: no C++ exception may cross into the API process uncaught
 
 Quality gates
 
@@ -286,7 +286,7 @@ Accessibility
 
 Approach
 
-- Three decoupled components communicating asynchronously, with no external integrations at this stage
+- Three decoupled components with no external integrations at this stage: erebus-app calls erebus-api over REST, and erebus-engine runs embedded in the erebus-api process
 
 Components
 
@@ -298,7 +298,7 @@ Components
 Integrations
 
 - erebus-app to erebus-api: asynchronous REST
-- erebus-api to erebus-engine: asynchronous WebSocket
+- erebus-api to erebus-engine: in-process native function calls via N-API/node-addon-api (ADR-001)
 - Query results may be cached on the API side
 
 ### Decisions and trade-offs
@@ -307,6 +307,11 @@ Integrations
 
 - **Justification:** enables a multiplatform engine that is agnostic to the external game engine or platform consuming it (Unity, Unreal, Roblox, Web, and others)
 - **Trade-off:** higher development and maintenance complexity compared to a higher-level language
+
+#### Decision: Embed erebus-engine in the erebus-api process via N-API
+
+- **Justification:** removes the network hop and connection management, which bring no benefit while the API runs as a single instance (ADR-001)
+- **Trade-off:** an uncaught native exception can crash the API process, and the engine cannot be deployed or scaled independently
 
 #### Decision: Use SQLite as the catalog database
 
@@ -349,18 +354,27 @@ No external, organizational or technical dependencies were identified for this p
 - **Impact:** The engine remains underused, undermining the long-term licensing goal
 - **Mitigation:**
   - Technical documentation of the engine's interface API
-  - Integration examples via WebSocket
+  - Integration examples for the engine's native interface
   - Outreach within the RPG and developer community
 - **Contingency plan:** Prioritize internal use (own products) as a proof of concept before pursuing external adoption
 
-#### Insufficient WebSocket performance between API and engine under load
+#### Uncaught native exception from erebus-engine crashing the erebus-api process
+
+- **Probability:** Medium
+- **Impact:** The whole API goes down instead of a single request failing
+- **Mitigation:**
+  - Catch every C++ exception at the Node Native Adapter boundary and convert it into a controlled error
+  - Defensive error handling around every engine call in the API
+- **Contingency plan:** Isolate engine calls in a worker thread or child process
+
+#### Insufficient engine performance under load
 
 - **Probability:** Low
 - **Impact:** Response time exceeds the target (p95 > 150 ms), degrading user experience
 - **Mitigation:**
   - Load testing before launch
   - Caching of recurring results
-- **Contingency plan:** Optimize the message protocol or adopt a lighter binary communication format
+- **Contingency plan:** Run engine calls in worker threads, or reopen ADR-001 if the engine needs to scale independently
 
 ---
 
@@ -370,7 +384,7 @@ Objective checklist that defines when the feature is ready.
 
 - 100% of the official catalog (weapons, skills, spells, upgrades) from the base rulebook is registered and available via the API
 - GET endpoints return full data per category, with 404/400 and 500 errors handled correctly
-- PUT endpoint correctly processes simulations (combat, attribute conversion, rule tests), forwarding data to the engine via WebSocket
+- PUT endpoint correctly processes simulations (combat, attribute conversion, rule tests), forwarding data to the engine through the native binding
 - Attribute conversion calculation (Y = K x 2^(Attribute / 6)) is implemented and validated in the engine
 - erebus-app supports browsing, searching, filtering and sorting of the catalog on the client side
 - CORS is correctly configured between the app and the API

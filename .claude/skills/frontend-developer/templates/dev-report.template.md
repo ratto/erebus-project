@@ -41,11 +41,11 @@
 
 ### Unit tests
 
-- `[path/to/Component.test.tsx]` — [what it covers]
+- `src/[hooks / gateways / ...]/[module]/index.test.ts` — [what it covers]
 
 ### Component tests
 
-- `[path/to/feature.integration.test.tsx]` — [what it covers]
+- `src/components/[group]/[Component]/index.spec.ts` — [what it covers]
 
 ### Results
 
