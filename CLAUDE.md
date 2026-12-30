@@ -54,6 +54,49 @@ Stack notes:
 
 Empty scaffold (only `.gitignore`, targeting a CMake + vcpkg C/C++ toolchain). No source, build files, or commands exist yet — check current repo state before assuming any build system specifics beyond CMake/vcpkg.
 
+## CI/CD workflow
+
+Each project (`erebus-app`, `erebus-api` and `erebus-engine`) has its own GitHub repository, and each of those repositories has 3 main branches:
+
+- `main` — production code.
+- `release` — staging code, being prepared to go to production.
+- `develop` — development code, may be highly unstable.
+
+**NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release` OR `develop`.** Agents may only open pull requests targeting them.
+
+### Branch lifecycle
+
+| Work type | Create the new branch from | Open the PR to | Notes |
+|---|---|---|---|
+| Feature | `release` | `develop` | |
+| Bug | `main` | `main` | The human takes over once the PR is open. |
+| Other (chore, docs, test, ...) | `release` | `release` | |
+
+### Parallel work
+
+**Remember: multiple agents may be working in parallel, including through `git worktree`.** Do not assume you are alone in a repository:
+
+- Stay on your own branch and worktree. Do not switch branches, stash, reset or discard changes you did not make.
+- Do not remove worktrees or delete branches you did not create.
+- A branch can be checked out in only one worktree at a time; if the one you need is taken, do not force it — tell the human.
+- Fetch before creating a branch, since the remote may have moved.
+
+### Releases (human only)
+
+The human ships each new version: opens a PR from each branch going into the release to `release`, validates everything, and then deploys to `main`.
+
+### Bug fix propagation (human only)
+
+After the bug fix PR to `main`, the human validates that the bug is fixed, then merges `main` into `release` and `release` into `develop`, so the three branches are level again.
+
+### Versioning
+
+Versioning each project matters. Each one is versioned independently as `major.minor.patch`:
+
+- Major marks the delivery of the MVP. Only the human changes the major version.
+- Every deploy to `main` — increment the minor version and reset patch to 0.
+- Every bug fix shipped — increment the patch version. A bug fix does not increment the minor version, even though it goes to `main`.
+
 ## Trello guardrails
 
 - The ONLY Trello board you may access is **Erebus** (https://trello.com/b/nGuGtQsM/erebus). Ignore every other board on the account. UNDER NO CIRCUMSTANCES may you read, modify, or write to any other board on this Trello account — access is restricted to the Erebus board alone.

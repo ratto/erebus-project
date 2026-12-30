@@ -71,7 +71,7 @@ Create a new card on the Erebus board, in the **Backlog** column, using the temp
 - `git add`/`git commit` the `docs/user stories/[slug]/SPEC.md` folder (and any other files created) on the `feature/[slug]` branch.
 - `git push` the branch (ask for confirmation first if the remote requires `-u` for the first time — this is an action visible to others, follow standard confirmation rules).
 - Summarize in the terminal: card code, slug, branch, SPEC path, Trello card link.
-- **Ask the human** whether to open a PR from `feature/[slug]` to `develop`. Don't open the PR without that confirmation.
+- Do **not** ask about opening a PR.
 
 ## Templates
 
