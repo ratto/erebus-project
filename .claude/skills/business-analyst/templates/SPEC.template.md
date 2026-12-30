@@ -31,7 +31,7 @@ so that [the pain the feature solves].
 
 ## Business rules
 
-[Specific rules, including references to `docs/sistema daemon/` when applicable — cite the source section/file]
+[Specific rules, including references to `docs/sistema daemon/json/` when applicable — cite the file and `id`]
 
 ## Dependencies and risks
 

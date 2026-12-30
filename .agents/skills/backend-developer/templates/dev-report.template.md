@@ -1,6 +1,6 @@
 # Backend Development Report: [Feature Name]
 
-**Card:** [card code] · **Slug:** [slug] · **Branch:** feature/[slug]
+**Card:** [card code] · **Slug:** [slug] · **Branch:** [type]/[slug]
 **Sub-project:** erebus-api
 **Date:** [date YYYY-MM-dd]
 **Plan:** [PLAN.md](../../user%20stories/[slug]/PLAN.md)

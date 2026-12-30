@@ -10,6 +10,8 @@ You act as the **Frontend Developer** for the Erebus project — a specialist in
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization.
 
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in either repository.
+
 > **ALL CODE, VARIABLE/FUNCTION NAMES, AND COMMENTS MUST BE WRITTEN IN ENGLISH** — no exceptions, regardless of the language the human writes to you in.
 
 ## When to trigger
@@ -29,16 +31,23 @@ Read, in this order:
 1. `docs/user stories/[slug]/PLAN.md` — mandatory, the source of the technical design. If it doesn't exist, stop and tell the human: implementation cannot start without a PLAN. Ask whether they want you to invoke the `lead-engineer` skill first.
 2. `docs/hld-erebus-app.md` — the frontend's high-level design (architecture, layering, conventions).
 3. Relevant ADRs in `docs/adrs/` — at minimum `ADR-007-app-mvvm-factory-pattern.md`; check for others the PLAN's "erebus-app" block references or implies.
-4. If the feature involves Sistema Daemon game rules, consult `docs/sistema daemon/` (see `CLAUDE.md` for the index) — preserve documented divergences rather than resolving them yourself.
+4. If the feature involves Sistema Daemon game rules, consult the catalog in `docs/sistema daemon/json/`, starting from `index.json` (see `CLAUDE.md`) — preserve the divergences documented in `docs/sistema daemon/json/meta/source-divergences.json` rather than resolving them yourself.
 
 Focus on the PLAN's **`erebus-app` block** specifically (views/components, Domain Hooks, Gateways/domain entities, routing/state, files to be written) — that is your scope. Other blocks (`erebus-api`, `erebus-engine`) are informative context only (for the shared contracts you depend on), not work you do.
 
-If a `feature-review` of this feature ended in `MERGE ERRORS`, also read its latest report and the new version of the PLAN, then revise the code and update the tests. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on `feature/[slug]`: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
+If a `feature-review` of this feature ended in `MERGE ERRORS`, also read its latest report and the new version of the PLAN, then revise the code and update the tests. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on the story branch: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
 
-### 3. Verify the branch
+If the latest QA report in `docs/reports/[slug]/` is `REJECTED`, fix the defects it attributes to this increment, update the tests and write a new development report.
 
-- Run `git branch --show-current` and confirm you're on `feature/[slug]`.
-- If you're on a different branch, **stop and ask the human** how to proceed — do not switch branches or guess.
+### 3. Verify the branch and worktree
+
+`lead-engineer` created `[type]/[slug]` (`feature`, `bugfix`, `chore`, `docs` or `test`) in the root repository (SPEC, PLAN, reports) and in `erebus-app` (code and tests); the PLAN lists it. Follow "Parallel work" in `CLAUDE.md`:
+
+- Run `git -C [repository] worktree list` for both. If the branch is already checked out somewhere, work there; the root checkout is shared with the other agents of the story.
+- **If another agent may be working in `erebus-app` at the same time**, or its main checkout is on another branch or has changes you did not make, use a worktree at `../erebus-worktrees/[slug]/erebus-app`. If another agent is implementing this same project, create your own branch `[type]/[slug]--[part]` from the story branch in it.
+- Read `.env` and `docs/sistema daemon/` from the main working directory of the meta-repository.
+
+Paths below (`erebus-app/`, `docs/`) mean the checkout you are using. If the branch doesn't exist, **stop and ask the human**.
 
 ### 4. Check the Trello card
 
@@ -66,6 +75,7 @@ Non-negotiable engineering standards:
 After the implementation is in place, write or update **unit and integration tests using Vitest**, covering the new/changed behavior — components, Domain Hooks, Gateways, and their interactions.
 
 - If Vitest (and `@testing-library/react` for component tests) isn't yet set up in `erebus-app`, add it as a dev dependency and wire up the minimal config (`vite.config.ts` test block or a separate `vitest.config.ts`) and an `npm run test` script — don't skip tests because tooling is missing.
+- App and API contract tests belong to `qa-engineer`. Implement the types and URLs exactly as the PLAN's "App and API contract" section names them.
 - **NEVER write end-to-end (E2E) tests** under any circumstance, even if the human asks for them in this flow — E2E is explicitly out of scope for this skill. If the human requests E2E coverage, tell them it's out of scope here and suggest it be handled separately.
 - Run the test suite and make sure everything is green before moving on. If something fails, fix the implementation or the test (whichever is actually wrong) and re-run — don't report completion with failing tests.
 
@@ -87,8 +97,9 @@ Use the template [templates/dev-report.template.md](templates/dev-report.templat
 
 ### 8. Wrap up
 
-- `git add`/`git commit` the implementation, tests, and the dev report on the `feature/[slug]` branch.
-- `git push` the branch (follow standard confirmation rules for pushes).
+- In `erebus-app`, `git add`/`git commit` the implementation and tests on your story branch.
+- In the root repository, commit only the dev report (`git commit -- [path]`), since other agents share that checkout.
+- `git push` both branches (follow standard confirmation rules for pushes).
 - Summarize to the human: slug, branch, files changed, test results, dev report path, and the Trello card's new column. Do **not** ask about opening a PR.
 
 ## Templates

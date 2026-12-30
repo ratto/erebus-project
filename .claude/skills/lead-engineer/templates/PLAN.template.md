@@ -1,10 +1,10 @@
 # PLAN: [Feature Name]
 
-**Card:** [card code] · **Slug:** [slug] · **Branch:** feature/[slug]
+**Card:** [card code] · **Slug:** [slug] · **Branch:** [type]/[slug]
 **Status:** Draft
 **Version:** 01
 **Date:** [date YYYY-MM-dd]
-**Spec:** [SPEC.md](SPEC.md)
+**Source:** [SPEC.md](SPEC.md) for a feature, or the Trello card link for other work
 
 ## Summary
 
@@ -15,6 +15,12 @@
 - [ ] erebus-app
 - [ ] erebus-api
 - [ ] erebus-engine
+
+## Branches
+
+| Repository | Branch | Base | Worktree needed |
+| ---------- | ------ | ---- | --------------- |
+| [erebus-project / erebus-app / erebus-api] | [type]/[slug] | [release / main] | [yes: why / no] |
 
 ## Diagrams
 
@@ -92,7 +98,7 @@ src/routes/x.routes.ts
 
 - **Hexagonal architecture placement:** [domain/ports/adapters per ADR-002]
 - **Native binding surface:** [what's exposed to erebus-api per ADR-001, signatures]
-- **Sistema Daemon rules implemented:** [cite exact section/file under `docs/sistema daemon/`]
+- **Sistema Daemon rules implemented:** [cite the exact file and `id` under `docs/sistema daemon/json/`, and any divergence id that applies]
 
 ### Code to be written
 
@@ -118,6 +124,18 @@ src/adapters/XBinding.cpp      -> native binding exposed to erebus-api
 - **Shared contracts that must be agreed before parallel work starts:** [e.g. DTO shape, native binding signature]
 - **Blocks expected to touch overlapping files/areas:** [name them, or "none identified"]
 - **Suggested sequencing/sync points:** [e.g. "api DTO lands first; app Gateway can be stubbed against it meanwhile"]
+
+## App and API contract
+
+[Mandatory when app and api communicate; otherwise "N/A". Type names and attributes are identical on both sides.]
+
+| Method | URL | Request type | Response type |
+| ------ | --- | ------------ | ------------- |
+| [GET] | [/path] | [TypeName or none] | [TypeName] |
+
+| Type | Attributes (name: type, optional) |
+| ---- | --------------------------------- |
+| [EnhancementViewModel] | [name: string; description: string] |
 
 ## Testing approach
 

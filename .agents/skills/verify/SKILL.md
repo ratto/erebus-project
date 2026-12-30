@@ -29,7 +29,7 @@ Use before handing off any change in behavior. Skip it for docs-only or test-onl
 1. Identify the change to verify (diff, commits, PLAN or development report) and which projects it touches: `erebus-app`, `erebus-api`, `erebus-engine`. Each is its own git repository, as is the root meta-repo.
 2. Run `git branch --show-current` and `git status` in the root and in each project involved.
 3. Show the human the current branches, **ask which branch to work on**, and suggest a name such as `chore/[slug]`. Wait for the answer.
-4. **Every new branch is created from `release`** (`git fetch origin`, then `git switch -c [branch] --no-track origin/release`). If a repository has no `release` branch, **stop and ask the human**; don't fall back to `main` or another base on your own.
+4. **Every new branch is created from `release`** (`git fetch origin`, then `git switch -c [branch] --no-track origin/release`). If a repository has no `release` branch, **stop and ask the human**; don't fall back to `main` or another base on your own. If another agent may be working in the repository, create the branch in a worktree instead (see "Parallel work" in `CLAUDE.md`).
 5. If the change under test is not in `release` yet (it lives in a feature branch or is uncommitted), a new branch from `release` would not contain it. Say so and ask how to proceed; never stash, discard or merge on your own. The branch that receives the report (root repository) and the branch that holds the code under test may differ; record both.
 
 Record the branch and commit hash of everything you run.
@@ -59,7 +59,7 @@ Go through the UI, the API or the CLI, as the change is exposed. For UI changes,
 
 Mark each as tested or not applicable (with the reason). Watch the browser console and server logs, not only the screen. Keep the input reasonable for a local machine: probe limits, don't run load or denial-of-service tests.
 
-For Sistema Daemon rules, expected results come from `docs/sistema daemon/`; preserve documented divergences.
+For Sistema Daemon rules, expected results come from the catalog in `docs/sistema daemon/json/` (start from `index.json`); preserve the divergences documented in `docs/sistema daemon/json/meta/source-divergences.json`.
 
 ### 3. Handle failures
 

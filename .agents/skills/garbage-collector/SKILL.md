@@ -37,7 +37,7 @@ The only thing this skill commits is the report, in the **root repository**. Run
 | `main`, `release` or `develop` | Whether to create a new branch `chore/[slug]` from `release` |
 | Any other | Whether to create a new branch `chore/[slug]` from `release`, or use the current one |
 
-**Wait for the answer.** If the human declines a new branch while on `main`, `release` or `develop`, ask which branch to use, and don't write anything until you have one. When creating a branch, update `release` first (`git fetch`, then branch from `origin/release`). If there are uncommitted changes, tell the human before switching.
+**Wait for the answer.** If the human declines a new branch while on `main`, `release` or `develop`, ask which branch to use, and don't write anything until you have one. When creating a branch, update `release` first (`git fetch`, then branch from `origin/release`). If there are uncommitted changes, tell the human before switching. If another agent may be working in the repository, use a worktree instead of switching (see "Parallel work" in `CLAUDE.md`).
 
 Don't switch branches in the sub-projects. Record the branch, commit hash and uncommitted changes of each one audited: that is the code the report describes. If a sub-project has other branches with newer code, say so and ask which one to audit.
 
@@ -56,7 +56,7 @@ Also:
 - List `docs/adrs/` and read every other ADR that applies to the requested projects, including ones newer than this table.
 - Read `docs/prd-erebus-ecosystem.md` for the quality gates.
 - When auditing more than one project, pay attention to the contracts between them (types, routes, payloads, error shapes, naming).
-- When the code implements Sistema Daemon rules, check them against `docs/sistema daemon/`. Divergences documented in its `README.md` are not findings.
+- When the code implements Sistema Daemon rules, check them against the catalog in `docs/sistema daemon/json/` (start from `index.json`). Divergences documented in `docs/sistema daemon/json/meta/source-divergences.json` are not findings.
 
 If `release` lacks a document that exists on another branch, tell the human which version you read.
 
@@ -71,7 +71,7 @@ Look for:
 - Code that contradicts an HLD or ADR: layer violations, dependencies pointing the wrong way, missing patterns.
 - Mismatched contracts between projects, or between types, validation and actual data.
 - Divergent naming, file layout, error handling or style for the same kind of thing.
-- Rules that disagree with `docs/sistema daemon/`.
+- Rules that disagree with `docs/sistema daemon/json/`.
 - Documentation, comments or configuration that no longer match the code; declared dependencies that are unused, missing or in the wrong section.
 
 **Code smells**

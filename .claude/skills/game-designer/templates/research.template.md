@@ -11,11 +11,11 @@
 
 | Item | Details | Source | Level |
 | --- | --- | --- | --- |
-| [name/entry] | [value(s), rule text, stats...] | [file path + section/field, or URL] | [1 Canonical / 2 Official / 3 Community curated / 4 Community discussion] |
+| [name/entry] | [value(s), rule text, stats...] | [catalog file + `id` and manual section, or URL] | [1 Canonical / 2 Official / 3 Community curated / 4 Community discussion] |
 
 ## Known divergences / ambiguities
 
-- [Any documented source conflict, preserved and flagged rather than resolved — e.g. critical-index rounding direction]
+- [Any documented source conflict, preserved and flagged rather than resolved — cite the divergence id, e.g. `critical-index-rounding`]
 
 ## House rule suggestions
 

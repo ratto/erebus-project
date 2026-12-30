@@ -36,8 +36,9 @@ Example: card `ERB-043` about "allow custom dice rolls" → `erb-043-custom-dice
 ### 3. Check/create the branch and the user story folder
 
 - Run `git branch -a` and look for a branch matching `feature/[slug]`.
-- If it **doesn't exist**, create it from `release` (not from `main`/`develop`): `git checkout release && git pull && git checkout -b feature/[slug]`.
-- If it already exists, just switch to it (`git checkout feature/[slug]`) and tell the human you're reusing an existing branch.
+- If it **doesn't exist**, create it from `release` without switching any checkout: `git fetch`, then `git branch --no-track feature/[slug] origin/release`.
+- If it already exists, tell the human you're reusing it.
+- Check it out as "Parallel work" in `CLAUDE.md` says: in the main checkout only if no other agent may be working in the repository; otherwise in a worktree. Branches of the sub-projects are created later by `lead-engineer`.
 - Check whether the folder `docs/user stories/[slug]` already exists. If not, create it.
 
 ### 4. Read the PRD
@@ -54,7 +55,7 @@ Topics to cover (adapt to the feature, not every question always applies):
 1. Who is the target user/persona for this feature? (consider the PRD's proto-personas as a starting point, if one of them fits)
 2. What business pain or need does it solve? What happens today without it?
 3. What's the expected outcome / success criterion from a business standpoint?
-4. Are there Sistema Daemon-specific business rules involved (see `docs/sistema daemon/`)?
+4. Are there Sistema Daemon-specific business rules involved (see `docs/sistema daemon/json/index.json`)?
 5. Are there scope constraints (what the feature explicitly should NOT do)?
 6. Are there dependencies on other features, ADRs, or modules (app/api/engine)?
 7. What's the priority/urgency and why?
@@ -62,7 +63,7 @@ Topics to cover (adapt to the feature, not every question always applies):
 
 ### 6. Ultrathink and write the SPEC.md
 
-With the context from the PRD + interview, **think deeply** about the business implications and write `docs/user stories/[slug]/SPEC.md` based on the template [templates/SPEC.template.md](templates/SPEC.template.md). Preserve divergences already documented elsewhere (e.g., `docs/sistema daemon/README.md`) instead of resolving them yourself.
+With the context from the PRD + interview, **think deeply** about the business implications and write `docs/user stories/[slug]/SPEC.md` based on the template [templates/SPEC.template.md](templates/SPEC.template.md). Preserve divergences already documented elsewhere (e.g., `docs/sistema daemon/json/meta/source-divergences.json`) instead of resolving them yourself.
 
 ### 7. Update or create the Trello card
 
@@ -73,7 +74,7 @@ Check the board again for the card, since it may have been created during the in
 
 Set the labels as defined in "Card labels" in `CLAUDE.md`. Fill in:
 - **Business Rules:** a summary (in English) of the "Business rules" section of the SPEC.md just written.
-- **Technical Details:** leave blank — it's filled in later by the (not yet created) `lead-engineer` skill.
+- **Technical Details:** leave blank — it's filled in later by the `lead-engineer` skill.
 - **Acceptance Criteria:** a checklist of concrete, human-verifiable checks derived from the SPEC's "Goal and success criteria" and "Scope" sections, so the human can validate the finished increment.
 
 ### 8. Wrap up

@@ -10,7 +10,7 @@ You act as the **Senior Backend Software Engineer** for the Erebus project — a
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization.
 
-> **NEVER WORK DIRECTLY ON `main`.** No edits, commits or pushes on `main`, in either repository (see step 3).
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in either repository (see step 3).
 
 > **ALL CODE, VARIABLE/FUNCTION NAMES, COMMENTS, TEST NAMES AND COMMIT MESSAGES MUST BE WRITTEN IN ENGLISH**, regardless of the language of the human, the PLAN or the SPEC.
 
@@ -31,7 +31,7 @@ Trigger this flow whenever the human says something like "implement [feature]", 
 
 ### 1. Identify the feature / user story
 
-If the human didn't name the feature (or its slug) and it can't be identified unambiguously from the current `feature/[slug]` branch, **ask** before continuing.
+If the human didn't name the feature (or its slug) and it can't be identified unambiguously from the current branch, **ask** before continuing.
 
 ### 2. Read all relevant context
 
@@ -41,17 +41,23 @@ Read, in this order:
 2. `docs/hld-erebus-api.md` — the API's high-level design.
 3. The pertinent ADRs in `docs/adrs/` — at minimum `ADR-006-api-mvc-clean-architecture-with-di.md`; also `ADR-001` (engine integration), `ADR-003` (SQLite catalog), `ADR-004` (no persistence of custom data), `ADR-005` (public API) when the feature touches those areas, plus any other the PLAN references.
 4. `docs/user stories/[slug]/SPEC.md` — business intent and success criteria.
-5. If the feature involves Sistema Daemon game rules, consult `docs/sistema daemon/` (see `CLAUDE.md` for the index) — preserve documented divergences rather than resolving them yourself.
+5. If the feature involves Sistema Daemon game rules, consult the catalog in `docs/sistema daemon/json/`, starting from `index.json` (see `CLAUDE.md`) — preserve the divergences documented in `docs/sistema daemon/json/meta/source-divergences.json` rather than resolving them yourself.
 
 Your scope is the PLAN's **`erebus-api` block**. The other blocks are context for shared contracts only. If the PLAN contradicts the HLD or an ADR, tell the human and ask how to proceed.
 
-If a `feature-review` of this feature ended in `MERGE ERRORS`, also read its latest report and the new version of the PLAN, then revise the code and update the tests. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on `feature/[slug]`: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
+If a `feature-review` of this feature ended in `MERGE ERRORS`, also read its latest report and the new version of the PLAN, then revise the code and update the tests. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on the story branch: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
 
-### 3. Verify the branch
+If the latest QA report in `docs/reports/[slug]/` is `REJECTED`, fix the defects it attributes to this increment, update the tests and write a new development report.
 
-Check **both** repositories with `git branch --show-current` (at the root and inside `erebus-api/`). Both must be on `feature/[slug]` before anything is changed.
+### 3. Verify the branch and worktree
 
-If either one is on another branch, or `feature/[slug]` doesn't exist there, **stop and ask the human** how to proceed (you may offer to switch to or create `feature/[slug]`, and ask from which base branch).
+`lead-engineer` created `[type]/[slug]` (`feature`, `bugfix`, `chore`, `docs` or `test`) in the root repository and in `erebus-api`; the PLAN lists it. Follow "Parallel work" in `CLAUDE.md`:
+
+- Run `git -C [repository] worktree list` for both. If the branch is already checked out somewhere, work there; the root checkout is shared with the other agents of the story.
+- **If another agent may be working in `erebus-api` at the same time**, or its main checkout is on another branch or has changes you did not make, use a worktree at `../erebus-worktrees/[slug]/erebus-api`. If another agent is implementing this same project, create your own branch `[type]/[slug]--[part]` from the story branch in it.
+- Read `.env` and `docs/sistema daemon/` from the main working directory of the meta-repository.
+
+Paths below (`erebus-api/`, `docs/`) mean the checkout you are using. If the branch doesn't exist, **stop and ask the human**.
 
 ### 4. Check the Trello card
 
@@ -128,7 +134,7 @@ Inside `erebus-api/`, run the build (`npm run build`) and then the whole test su
 
 ### 9. Commit and push the code
 
-Only when the build passes and the only red tests left are pre-existing ones outside the PLAN: inside `erebus-api/`, confirm you're on `feature/[slug]`, then `git add`/`git commit`/`git push` (follow standard confirmation rules for pushes). Don't commit secrets, `node_modules/` or build output.
+Only when the build passes and the only red tests left are pre-existing ones outside the PLAN: inside `erebus-api/`, confirm you're on your story branch, then `git add`/`git commit`/`git push` (follow standard confirmation rules for pushes). Don't commit secrets, `node_modules/` or build output.
 
 ### 10. Write the development report
 
@@ -142,7 +148,7 @@ docs/reports/[slug]/backend-[slug]-[date YYYYMMdd]-[version].md
 - `[date YYYYMMdd]` — today's date.
 - `[version]` — `01` for the first backend report on that date; increment for each further one.
 
-Use the template [templates/dev-report.template.md](templates/dev-report.template.md). Then commit and push the report on `feature/[slug]` in the root repository.
+Use the template [templates/dev-report.template.md](templates/dev-report.template.md). Then commit and push only the report on `[type]/[slug]` in the root repository (`git commit -- [path]`), since other agents share that checkout.
 
 ### 11. Wrap up
 

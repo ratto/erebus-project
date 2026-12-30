@@ -1,6 +1,6 @@
 # Development Report: [Feature Name]
 
-**Card:** [card code] · **Slug:** [slug] · **Branch:** feature/[slug]
+**Card:** [card code] · **Slug:** [slug] · **Branch:** [type]/[slug]
 **Sub-project:** erebus-app
 **Date:** [date YYYY-MM-dd]
 **Plan:** [PLAN.md](../../user%20stories/[slug]/PLAN.md)
@@ -43,7 +43,7 @@
 
 - `[path/to/Component.test.tsx]` — [what it covers]
 
-### Integration tests
+### Component tests
 
 - `[path/to/feature.integration.test.tsx]` — [what it covers]
 

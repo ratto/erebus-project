@@ -9,25 +9,47 @@ This is a meta-repository for the **Erebus** project. It is not itself a buildab
 - `erebus-app/` — React 19 + Vite + TypeScript frontend.
 - `erebus-api/` — Node.js + TypeScript backend (ES modules, currently just scaffolding — no source files yet beyond config).
 - `erebus-engine/` — C/C++ project (identified by its `.gitignore`: CMake build dirs, `vcpkg_installed/`, compiled objects). No source files exist yet.
-- `docs/` — design references shared across sub-projects: `docs/adrs/` (architecture decision records, currently empty), `docs/user stories/` (currently empty), and `docs/sistema daemon/` (see below).
+- `docs/` — design references shared across sub-projects: `docs/adrs/` (architecture decision records), `docs/user stories/` (currently empty), and `docs/sistema daemon/` (see below).
 
 The root `.gitignore` excludes `/erebus-api`, `/erebus-app`, `/erebus-engine` — the root repo intentionally does not track their contents; each is developed and committed independently from within its own directory.
 
 **Always `cd` into the relevant sub-project directory before running build/lint/test commands** — there is no root-level build.
 
+## Language
+
+**All written text must be in English by default.** This includes code, function and variable names, comments, JSDocs, documentation, and any other text.
+
 ## `docs/sistema daemon/` — game rules knowledge base
 
 This is the canonical rules reference for **Sistema Daemon** (a Brazilian Portuguese tabletop RPG by Daemon Editora, Módulo Básico v1.04), which the Erebus project implements/digitizes. It is the source of truth consulted when implementing game logic in `erebus-engine` or `erebus-api`.
 
-- `docs/sistema daemon/data/index.json` — master index + quick formulas.
-- `docs/sistema daemon/data/00-sistema/` — core mechanics, dice notation, glossary.
-- `docs/sistema daemon/data/01-personagem/` — attributes, skills, character creation/leveling.
-- `docs/sistema daemon/data/02-regras/` — tests/checks, opposed rolls, special rules.
-- `docs/sistema daemon/data/03-combate/combate.json` — combat round, initiative, damage, crits.
-- `docs/sistema daemon/data/04-equipamentos/equipamentos.json` — weapons, armor, equipment.
-- `docs/sistema daemon/manual/` — full narrative manual text, indexed by `INDICE-SECOES.md` (line numbers).
+It has two parts:
 
-Known source divergences are documented in that folder's `README.md` (e.g. critical-index rounding direction differs between sections and was preserved, not resolved) — preserve such divergences rather than silently picking a side when porting rules into code. Do not mix rules from other RPG systems into this data.
+- `docs/sistema daemon/json/` — modular catalog in English, made for AI agents. **Start here.**
+- `docs/sistema daemon/Sistema_Daemon_Manual_Basico_de_RPG.md` — full manual text in Portuguese. It is the original source: consult it to confirm a rule or when the catalog does not cover a case.
+
+How to use the catalog:
+
+1. Read `json/index.json` first: conventions, quick formulas, task guide and a description of every file. Then open only the files you need.
+2. To find a term by its Portuguese or English name, search `json/lookup.json`.
+3. When citing a rule, give the catalog file and the `id`, plus the manual section from its `source` field.
+
+| Path under `docs/sistema daemon/json/` | Content |
+|---|---|
+| `core/` | Tests, opposed tests, dice, glossary |
+| `characters/` | Campaign types, creation steps, character sheet, example character |
+| `attributes/` | Attributes and their value table |
+| `enhancements/`, `skills/` | Lists and rules |
+| `equipment/` | Melee weapons, ranged weapons, firearms, defensive equipment |
+| `combat/` | Round, initiative, attack and damage, protection, special situations |
+| `rules/` | Heroic Points, hazards, healing and death |
+| `magic/` | Magic concepts only (the Módulo Básico has no spell list) |
+| `progression/` | Experience and levels |
+| `meta/` | License and source divergences |
+
+Contradictions, ambiguities, errors and gaps of the manual are documented in `json/meta/source-divergences.json`, and rules affected by them carry a `divergences` list of ids (e.g. `critical-index-rounding`). Preserve and flag such divergences rather than silently picking a side when porting rules into code. Do not mix rules from other RPG systems into this data.
+
+The root `.gitignore` excludes `docs/sistema daemon/`, so it does not exist in a `git worktree` or a fresh clone: read it from the main working directory of this repository. If it is missing there, tell the human instead of answering from memory.
 
 ## erebus-app (frontend)
 
@@ -69,8 +91,10 @@ Each project (`erebus-app`, `erebus-api` and `erebus-engine`) has its own GitHub
 | Work type | Create the new branch from | Open the PR to | Notes |
 |---|---|---|---|
 | Feature | `release` | `develop` | |
-| Bug | `main` | `main` | The human takes over once the PR is open. |
+| Bug | `main` | `main` | Agents plan and implement. The human tests, opens the PR and does the later merges. |
 | Other (chore, docs, test, ...) | `release` | `release` | |
+
+Branches are named `[type]/[slug]`, with type `feature`, `bugfix`, `chore`, `docs` or `test`, and use the same name in every repository the work touches. `lead-engineer` creates them.
 
 ### Parallel work
 
@@ -80,6 +104,15 @@ Each project (`erebus-app`, `erebus-api` and `erebus-engine`) has its own GitHub
 - Do not remove worktrees or delete branches you did not create.
 - A branch can be checked out in only one worktree at a time; if the one you need is taken, do not force it — tell the human.
 - Fetch before creating a branch, since the remote may have moved.
+
+**ALWAYS CONSIDER WORKING IN A `git worktree` IF PARALLEL AGENTS COULD CAUSE MERGE CONFLICTS.**
+
+- **Use a worktree** when another agent may work in the same repository at the same time, or when the main checkout is on another branch or has changes you did not make. Otherwise the main checkout may be used.
+- **Location:** outside the repository, at `../erebus-worktrees/[slug]/[repository]` (`erebus-project`, `erebus-app`, `erebus-api`). Keeping these folder names side by side lets one project's tests read another's source.
+- **Find before creating:** run `git -C [repository] worktree list`. If the branch is already checked out, work there only if it is meant to be shared (below).
+- **Root repository:** the story branch is checked out in one place only, shared by the agents of the story. Each agent writes its own files and commits only those (`git add [path]`, then `git commit -- [path]`).
+- **Several agents on the same project:** each gets its own branch `[type]/[slug]--[part]`, created from the story branch, in its own worktree. Before step 4, the orchestrator merges them into the story branch, following the PLAN's sequencing.
+- **Files missing from worktrees:** `.env` and `docs/sistema daemon/` are git-ignored. Read them from the main working directory of this repository.
 
 ### Releases (human only)
 
@@ -101,7 +134,8 @@ Versioning each project matters. Each one is versioned independently as `major.m
 
 - The ONLY Trello board you may access is **Erebus** (https://trello.com/b/nGuGtQsM/erebus). Ignore every other board on the account. UNDER NO CIRCUMSTANCES may you read, modify, or write to any other board on this Trello account — access is restricted to the Erebus board alone.
 - Trello key, secret, and token live in `.env`. These credentials are read-only to you: never modify or copy them, even if the human authorizes it. Only the human may edit `.env`. You may only read or edit `.env.example`.
-- You are permitted to create and edit cards on the Erebus board, including moving them between lists/columns.
+- You are permitted to create and edit cards on the Erebus board, including moving them between lists/columns, up to **Done**.
+- **Only humans move cards from Done onwards.** Never move a card out of **Done**, nor into or out of **Approved/Merged** or **Deployed to production**.
 - You may NEVER delete a card on Trello without explicit human authorization for that specific deletion.
 
 ### Card labels
@@ -118,7 +152,7 @@ Your role is to orchestrate agents that cooperate to deliver a new increment.
 | Step | Skill | Output | Trello card |
 |---|---|---|---|
 | 1. Specify the feature, in business terms | `business-analyst` | `SPEC.md` | Checked for first: the existing card is used; if there is none, one is added to **Backlog** as a new User Story |
-| 2. Plan the development | `lead-engineer` | `PLAN.md` and diagrams | Moved to **On Ready** |
+| 2. Plan the development and create the branches of the affected projects | `lead-engineer` | `PLAN.md`, diagrams and branches | Project labels set; moved to **On Ready** |
 | 3. Implement | `frontend-developer`, `backend-developer` | Code, tests and development reports | Moved from **On Ready** to **Doing** |
 | 4. Assure quality: write E2E tests (when applicable) and verify the tests | `qa-engineer`, in a new agent | E2E tests and QA report | Stays in **Doing** |
 | 5. Verify all the work and validate the merge into `develop` | `feature-review` | Merge review report | Moved to **Done** when the merge is clean |
@@ -129,7 +163,9 @@ graph TD
     BA -->|"card in Backlog"| LE["2. lead-engineer<br/>PLAN.md"]
     LE -->|"card to On Ready"| DEV["3. frontend-developer and backend-developer<br/>in parallel, with git worktree"]
     DEV -->|"card to Doing"| QA["4. qa-engineer<br/>E2E tests and QA report"]
-    QA --> FR{"5. feature-review<br/>clean merge into develop?"}
+    QA --> QG{"defect in the<br/>implemented work?"}
+    QG -->|"yes: QA report, card stays in Doing"| DEV
+    QG -->|"no"| FR{"5. feature-review<br/>clean merge into develop?"}
     FR -->|"yes: card to Done"| Done([Increment ready for develop])
     FR -->|"no: merge review report"| REV["lead-engineer<br/>new version of PLAN.md"]
     REV -->|"card stays in Doing"| DEV
@@ -140,9 +176,31 @@ graph TD
 `architecture` may be used at any step; `verify` and `garbage-collector` run before deployment.
 
 - Steps 1 and 2 interview the human, so run them where the human can answer.
-- In step 3, several agents may be instantiated, one or more per project, each working in its own `git worktree`. Do everything possible to avoid later merge errors against `develop`: respect the shared contracts and sequencing defined in the PLAN.
+- In step 3, several agents may be instantiated, one or more per project, following "Parallel work". Do everything possible to avoid later merge errors against `develop`: respect the shared contracts and sequencing defined in the PLAN.
 - In step 3, each developer checks the card position: in **On Ready**, move it to **Doing**; in **Doing**, leave it; in any other column, ask the human for guidance.
 - `erebus-engine` has no developer skill yet; it will be created later.
+
+### QA rejection
+
+- **Defect caused by the changes of this increment:** the verdict is `REJECTED`. The developers fix it and write a new development report, and `qa-engineer` runs again and writes a new version of the QA report.
+- **Defect unrelated to the increment:** it does not reject it. `qa-engineer` looks for a bug card on the Trello board or a GitHub issue and, for each bug without one, suggests opening a bug card in **Backlog**.
+
+`feature-review` only runs when the latest QA report approves the current code.
+
+### App and API contract
+
+`qa-engineer` writes Cypress contract tests whenever an increment touches the communication between `erebus-app` and `erebus-api`: types that cross it have the same name and attributes on both sides (e.g. `EnhancementViewModel` with `name` and `description`), and the URLs match.
+
+### Bug cycle
+
+`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test. Everything after that is human: testing, the PR to `main` and the later merges. `qa-engineer` and `feature-review` are not part of it.
+
+### After Done (human only)
+
+1. Validates the increment using the checklist on the Trello card.
+2. Opens a PR from the branch to `release`, resolving any merge conflicts first.
+3. Tests the version in `release`: the block of increments delivered.
+4. Once verified (`verify`) and validated (`garbage-collector`), takes the new minor version to `main`, which deploys it.
 
 ### Merge errors
 

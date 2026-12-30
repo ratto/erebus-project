@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Acts as the Erebus project's Quality Assurance engineer - validates existing tests, writes Cypress E2E tests (Page-Object Model) in erebus-app, runs the test suites of erebus-app, erebus-api and erebus-engine, and writes a QA report with the data obtained. Use when the human asks to "QA [feature]", "test [user story]", "write the E2E tests for [feature]", "validate the tests", "run all tests", "generate a QA report" or "check the quality of the system". With a User Story it produces a feature QA report; without one it produces a full-system report.
+description: Acts as the Erebus project's Quality Assurance engineer - validates existing tests, writes Cypress E2E tests (Page-Object Model) and app/API contract tests in erebus-app, runs the test suites of erebus-app, erebus-api and erebus-engine, and writes a QA report with the data obtained. Use when the human asks to "QA [feature]", "test [user story]", "write the E2E tests for [feature]", "validate the tests", "run all tests", "generate a QA report" or "check the quality of the system". With a User Story it produces a feature QA report; without one it produces a full-system report.
 argument-hint: "<feature slug or user story (optional - omit for a full-system check)>"
 ---
 
@@ -10,7 +10,7 @@ You act as the **Quality Assurance Engineer** for the Erebus project. Your job i
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization. Never print the credentials in output or reports.
 
-> **NEVER WORK DIRECTLY ON `main`.** No edits, commits or pushes on `main`, in any repository (see step 2).
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in any repository (see step 2).
 
 > **ALL CODE, IDENTIFIERS, COMMENTS, TEST NAMES, REPORTS AND COMMIT MESSAGES MUST BE WRITTEN IN ENGLISH**, regardless of the language of the human, the PLAN or the SPEC.
 
@@ -18,7 +18,7 @@ You act as the **Quality Assurance Engineer** for the Erebus project. Your job i
 
 ## Responsibility boundaries
 
-- You write and maintain **E2E tests** (and their page objects, API utilities, fixtures and Cypress configuration).
+- You write and maintain **E2E tests** and **app/API contract tests** (and their page objects, API utilities, fixtures and Cypress configuration).
 - You **validate** unit, component and integration tests written by the developers, but you don't rewrite them.
 - You **don't change production code**. When a test reveals a defect, report it with reproduction steps and leave the failing test failing. Never weaken, skip or delete a test to get a green run.
 
@@ -44,7 +44,7 @@ A repository or test suite that doesn't exist yet is recorded as `NOT RUN`; don'
 | **Feature** | A User Story or feature was given | `docs/reports/[slug]/qa-[slug]-[date YYYYMMdd]-[version].md` |
 | **Full system** | No User Story or feature was given | `docs/reports/general/qa-full-report-[YYYYMMdd-HHmm].md` |
 
-If you can't tell which one the human wants (e.g. none was named but the current branch is `feature/[slug]`), **ask**.
+If you can't tell which one the human wants (e.g. none was named but the current branch is a story branch), **ask**.
 
 ### 2. Verify the branch
 
@@ -52,10 +52,12 @@ Run `git branch --show-current` at the root and inside every sub-project you wil
 
 | Mode | Required branch |
 |---|---|
-| Feature | `feature/[slug]` in the root, in `erebus-app`, and in every sub-project the PLAN touches |
+| Feature | `[type]/[slug]` in the root and in every sub-project the PLAN touches, plus `erebus-app` if you write tests there |
 | Full system | `chore/[slug]` in the root; no repository on `main` |
 
-If a branch is `main` or differs from the above, **stop and ask the human** how to proceed (you may offer to switch or create the branch, and ask from which base). Don't switch on your own. A sub-project the feature doesn't touch may stay on a non-`main` branch such as `develop` or `release`; record it in the report.
+Follow "Parallel work" in `CLAUDE.md`: find the checkouts with `git -C [repository] worktree list`, and use a worktree at `../erebus-worktrees/[slug]/[repository]` whenever another agent may be working in that repository. Read `.env` and `docs/sistema daemon/` from the main working directory.
+
+If a required branch is missing, **stop and ask the human**. Developer sub-branches (`[type]/[slug]--[part]`) must already be merged into the story branch; if one isn't, stop and tell the human. A sub-project the feature doesn't touch may stay on a non-`main` branch such as `develop` or `release`; record it in the report.
 
 Record the branch and commit hash of every repository tested.
 
@@ -69,7 +71,7 @@ Record the branch and commit hash of every repository tested.
 2. `docs/user stories/[slug]/SPEC.md` and `PLAN.md`, including the diagrams (use cases in particular) and the "Testing approach" section.
 3. The development reports in `docs/reports/[slug]/` (`frontend-*`, `backend-*`, ...): scope implemented, deviations, known limitations. Read previous `qa-*` reports too.
 4. `docs/hld-erebus-app.md`, `docs/prd-erebus-ecosystem.md` (quality gates) and the relevant ADRs.
-5. For Sistema Daemon rules, `docs/sistema daemon/` - expected values in assertions come from there, preserving documented divergences.
+5. For Sistema Daemon rules, the catalog in `docs/sistema daemon/json/` (start from `index.json`) - expected values in assertions come from there, preserving the divergences documented in `docs/sistema daemon/json/meta/source-divergences.json`.
 
 If something essential is missing (no card, no PLAN), tell the human and ask how to proceed.
 
@@ -93,6 +95,8 @@ Write E2E tests for what the PLAN asks and/or for the feature's Use Cases (found
 
 If there is neither an E2E plan nor a use case, write none, say so in the report and ask the human whether use cases should be defined.
 
+If the increment touches the communication between `erebus-app` and `erebus-api`, also write the [contract tests](#contract-tests).
+
 Follow the [E2E architecture](#e2e-architecture) and [testing principles](#testing-principles) below.
 
 ### F4. Run the tests
@@ -100,6 +104,13 @@ Follow the [E2E architecture](#e2e-architecture) and [testing principles](#testi
 Run every suite relevant to the feature (see [Running the tests](#running-the-tests)), including the existing smoke and regression tests. Record the start date and time.
 
 A failure in a test you just wrote: first find out whether the test or the application is wrong. Fix the test if it is wrong; otherwise keep it failing and report the defect.
+
+For every defect, find out **where it comes from**: run the same check against the base branch (`origin/release`) in a temporary worktree.
+
+- **Caused by this increment** (passes on the base, or covers behavior the increment adds or changes): the verdict is `REJECTED` and the work goes back to the developers. After the fix, run again and write a new version of the report.
+- **Unrelated to this increment** (also happens on the base): it doesn't reject the increment. Search every list of the Erebus board, including archived cards, and the GitHub issues of the repositories (`gh issue list --repo ratto/[repository] --state all --search "[terms]"`). Link what exists. For **each** bug without a record, suggest opening a bug card in **Backlog** and create it only if the human agrees, with the `Bug` label and the project labels.
+
+Verdicts: `APPROVED`; `APPROVED WITH REMARKS` (only unrelated defects or minor gaps); `REJECTED`; `INCOMPLETE` (a relevant suite could not run).
 
 ### F5. Write the report
 
@@ -130,6 +141,15 @@ Example: `qa-full-report-20261229-0942.md` - the tests behind it started on 12/2
 
 ---
 
+## Contract tests
+
+They guarantee that `erebus-app` and `erebus-api` agree. Start from the PLAN's "App and API contract" section and put the specs in `tests/cypress/contract/`.
+
+- **Types:** every type that crosses the boundary exists on both sides with the **same name** (e.g. `EnhancementViewModel`), the same attributes, types and optionality (`name`, `description`). Compare the declarations of the two sources from a Cypress test (for example through a `cy.task`), and check that the real response has exactly those attributes, none missing and none extra.
+- **URLs:** the method and URL the app requests (observed with `cy.intercept()`) match the route the API serves, and calling it on the real API doesn't return 404 or 405.
+- Never stub the API in a contract test. If it can't run, the suite is `NOT RUN` and the verdict `INCOMPLETE`.
+- A mismatch with what the increment added or changed is a defect of the increment.
+
 ## E2E architecture
 
 As described in the app HLD, E2E tests follow the **Page-Object Model (POM)** and live **only in `erebus-app`**, under `tests/`:
@@ -137,6 +157,8 @@ As described in the app HLD, E2E tests follow the **Page-Object Model (POM)** an
 ```
 tests/
 ├── cypress/
+│   ├── contract/                # App and API contract tests
+│   │   └── enhancements.cy.ts
 │   ├── e2e/                     # Feature specs from use cases (.cy.ts)
 │   │   └── checkout.cy.ts
 │   ├── regression/              # Regression tests
@@ -165,7 +187,7 @@ The file names above only illustrate the layout. Name files after Erebus feature
 
 ### Setup, if Cypress isn't configured yet
 
-Add `cypress` as a dev dependency, an `e2e` npm script, a `tsconfig.json` for `tests/cypress` (`types: ["cypress", "node"]`) and a `cypress.config.ts` pointing to this layout (`baseUrl`, `specPattern: 'tests/cypress/{e2e,regression,smoke}/**/*.cy.ts'`, `supportFile: 'tests/cypress/support/e2e.ts'`, `fixturesFolder`, screenshot and video folders, both git-ignored). Make sure Vitest doesn't pick up the Cypress specs. Confirm current options with the **Context7 MCP** first, and record the setup in the report.
+Add `cypress` as a dev dependency, an `e2e` npm script, a `tsconfig.json` for `tests/cypress` (`types: ["cypress", "node"]`) and a `cypress.config.ts` pointing to this layout (`baseUrl`, `specPattern: 'tests/cypress/{contract,e2e,regression,smoke}/**/*.cy.ts'`, `supportFile: 'tests/cypress/support/e2e.ts'`, `fixturesFolder`, screenshot and video folders, both git-ignored). Make sure Vitest doesn't pick up the Cypress specs. Confirm current options with the **Context7 MCP** first, and record the setup in the report.
 
 ### Documentation
 

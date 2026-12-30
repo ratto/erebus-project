@@ -49,6 +49,8 @@ Run `git fetch --all --prune` in every repository first. The feature documents m
 
 If there is no PLAN or no report, tell the human what is missing and ask how to proceed.
 
+**QA gate.** The latest QA report must be `APPROVED` or `APPROVED WITH REMARKS`, and the commits it tested must be the current tips of the code branches. If there is none, it is `REJECTED` or `INCOMPLETE`, or the code changed afterwards, **stop** and tell the human: the work goes back to the developers or to `qa-engineer`.
+
 ### 3. Identify the branches
 
 In **each** repository, collect the candidate branches from:
@@ -103,7 +105,7 @@ Git can merge without conflicts and still produce broken code, especially when s
 1. List the files changed by more than one branch and read their merged version.
 2. Search for leftover conflict markers and run `git diff --check origin/develop...HEAD`.
 3. In each worktree, install dependencies as the project defines (e.g. `npm ci`) and run its build, lint and test commands.
-4. When something fails, run the same command on `origin/develop` alone. A failure that happens there too is **pre-existing**: record it, but it isn't a merge error. A failure that only happens after the merge **is a merge error**.
+4. When something fails, run the same command on `origin/develop` alone. A failure that happens there too is **pre-existing**: record it, but it isn't a merge error. A failure that only happens after the merge **is a merge error**, except a test that the QA report records as a defect unrelated to the increment: list it as pre-existing, with its card or issue.
 
 ### 6. Verdict
 

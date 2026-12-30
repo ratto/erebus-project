@@ -1,6 +1,6 @@
 # QA Report: [Feature Name]
 
-**Card:** [card code] · **Slug:** [slug] · **Branch:** feature/[slug]
+**Card:** [card code] · **Slug:** [slug] · **Branch:** [type]/[slug]
 **Date:** [date YYYY-MM-dd] · **Tests started at:** [HH:mm] · **Version:** [01]
 **Spec:** [SPEC.md](../../user%20stories/[slug]/SPEC.md) · **Plan:** [PLAN.md](../../user%20stories/[slug]/PLAN.md)
 **Development reports:** [links]
@@ -25,7 +25,7 @@
 
 | Project | Suite | Total | Passed | Failed | Skipped | Duration | Status |
 | ------- | ----- | ----- | ------ | ------ | ------- | -------- | ------ |
-| [erebus-app] | [Vitest / Cypress e2e / Cypress regression / Cypress smoke] | | | | | | [PASS / FAIL / NOT RUN] |
+| [erebus-app] | [Vitest / Cypress contract / Cypress e2e / Cypress regression / Cypress smoke] | | | | | | [PASS / FAIL / NOT RUN] |
 
 **Coverage:** [lines / branches / functions per project, or "Not measured" with the reason]
 
@@ -69,9 +69,9 @@
 
 ## Defects found
 
-| ID | Severity | Description | Steps to reproduce | Expected | Actual | Failing test |
-| -- | -------- | ----------- | ------------------ | -------- | ------ | ------------ |
-| [QA-01] | [Critical / High / Medium / Low] | | | | | |
+| ID | Severity | Origin | Description | Steps to reproduce | Expected | Actual | Failing test | Record |
+| -- | -------- | ------ | ----------- | ------------------ | -------- | ------ | ------------ | ------ |
+| [QA-01] | [Critical / High / Medium / Low] | [This increment / Unrelated] | | | | | | [card or issue link / suggested / declined / n/a] |
 
 [Write "No defects found." if not applicable.]
 
