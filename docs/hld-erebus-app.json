@@ -2,7 +2,7 @@
   "meta": {
     "system": "Erebus App (Frontend Client)",
     "hld_owner": "Pedro Paixão",
-    "version": "1.1",
+    "version": "1.2",
     "date": "2026-12-13"
   },
   "objective": {
@@ -21,11 +21,11 @@
       "React 19 with React Compiler",
       "Vite 8 (Rolldown-based toolchain)",
       "TypeScript",
-      "React Router DOM",
+      "React Router 8 (react-router; DOM APIs in react-router/dom)",
       "Axios",
       "styled-components",
-      "Redux",
-      "i18n",
+      "Redux (@reduxjs/toolkit, react-redux)",
+      "i18n (i18next, react-i18next)",
       "Zod",
       "TanStack Query",
       "Vitest (tests beside the code: index.spec.ts for components, index.test.ts for hooks and other modules)",

@@ -2,7 +2,7 @@
   "meta": {
     "system": "Erebus API (Backend Service)",
     "hld_owner": "Pedro Paixão",
-    "version": "1.1",
+    "version": "1.2",
     "date": "2026-12-14"
   },
   "objective": {
@@ -21,14 +21,15 @@
     "topology_overview": "Layered backend following MVC combined with Clean Architecture: Controllers receive HTTP requests, delegate to Services, which contain application logic and orchestrate either catalog reads (via Repositories) or simulation requests (via the Engine Client). Dependency injection/inversion is handled by InversifyJS. No hexagonal/ports-and-adapters architecture is applied on the erebus-api side; it consumes erebus-engine's Node Native Adapter as a regular infrastructure-layer dependency within the same Clean Architecture layering.",
     "technologies": [
       "Node.js",
-      "TypeScript (ES modules, module: nodenext, target: esnext)",
+      "TypeScript 7 (ES modules, module: nodenext, target: esnext)",
       "Express.js",
       "Knex",
       "SQLite (embedded, read-only)",
       "InversifyJS",
       "nodemon",
       "erebus-engine Node Native Adapter (N-API/node-addon-api, compiled as a .node shared library)",
-      "Vitest"
+      "Vitest",
+      "Oxlint with type-aware rules (oxlint-tsgolint)"
     ],
     "deployment": "cloud",
     "patterns": [
