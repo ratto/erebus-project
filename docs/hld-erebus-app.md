@@ -1,6 +1,6 @@
 ### HLD: Erebus App (Frontend Client)
 
-Version: 1.1 (updated 2026-12-30)
+Version: 1.2 (updated 2026-12-31)
 Date: 2026-12-13
 Owner: Pedro Paixão
 
@@ -26,11 +26,11 @@ Main Technologies
 - React 19 (with React Compiler via Babel)
 - Vite 8 (Rolldown-based toolchain)
 - TypeScript
-- React Router DOM (screen navigation)
+- React Router 8 (`react-router`; DOM APIs in `react-router/dom`) (screen navigation)
 - Axios (Gateways / Model layer)
 - styled-components (modular styling)
-- Redux (global state: light/dark theme, language)
-- i18n (internationalization)
+- Redux, with `@reduxjs/toolkit` and `react-redux` (global state: light/dark theme, language)
+- i18n, with `i18next` and `react-i18next` (internationalization)
 - Zod (validation of PUT payloads)
 - TanStack Query (compendium data cache on top of the Gateways)
 - Vitest (unit and component tests, London style, mock-heavy), placed beside the code: `index.spec.ts` for components, `index.test.ts` for hooks and other modules
