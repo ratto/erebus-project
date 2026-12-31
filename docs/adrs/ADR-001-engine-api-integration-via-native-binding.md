@@ -59,7 +59,7 @@ The WebSocket approach buys independent deployability and scaling of the engine 
 
 ## Action Items
 
-1. [ ] Formally close the gap between the PRD (FR-005, WebSocket) and the implemented model by updating the PRD or marking FR-005 as superseded by this ADR
+1. [x] Formally close the gap between the PRD (FR-005, WebSocket) and the implemented model by updating the PRD or marking FR-005 as superseded by this ADR
 2. [ ] Implement the Engine Client as a thin wrapper around the Node Native Adapter, including native exception handling at the boundary
 3. [ ] Pin and test the Node/N-API version combination actually used by erebus-api
 4. [ ] Define the fallback plan (worker thread or child process isolation) as a tracked follow-up if boundary crashes are observed

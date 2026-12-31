@@ -2,7 +2,7 @@
   "meta": {
     "system": "Erebus App (Frontend Client)",
     "hld_owner": "Pedro Paixão",
-    "version": "1.0",
+    "version": "1.1",
     "date": "2026-12-13"
   },
   "objective": {
@@ -28,7 +28,7 @@
       "i18n",
       "Zod",
       "TanStack Query",
-      "Vitest",
+      "Vitest (tests beside the code: index.spec.ts for components, index.test.ts for hooks and other modules)",
       "Cypress"
     ],
     "deployment": "cloud",
@@ -146,56 +146,56 @@
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 300 ms"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     },
     {
       "name": "SkillsGateway",
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 300 ms"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     },
     {
       "name": "MeleeWeaponsGateway",
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 300 ms"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     },
     {
       "name": "RangedWeaponsGateway",
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 300 ms"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     },
     {
       "name": "FirearmsGateway",
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 300 ms"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     },
     {
       "name": "MagicGateway",
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 300 ms"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     },
     {
       "name": "DefensiveEquipmentGateway",
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 300 ms"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     },
     {
       "name": "CharactersGateway",
       "kind": "api",
       "protocol": "REST (Axios)",
       "exposure": "internal",
-      "sla_limits": "p95 < 500 ms (GET) / p95 < 800 ms (PUT)"
+      "sla_limits": "p95 < 150 ms (erebus-api response time, network not included)"
     }
   ],
   "scalability_availability": {
@@ -206,7 +206,7 @@
     ],
     "caching": "TanStack Query for compendium data; Redux + LocalStorage/SessionStorage for UI preferences",
     "partitioning": "Not applicable (static SPA, no server-side partitioning on the client)",
-    "sla_target": "99.9% for app delivery (CDN) and 99.9% expected from erebus-api from the client's perspective"
+    "sla_target": "99.9% for app delivery (CDN); 98% for erebus-api (per PRD)"
   },
   "security": {
     "authentication": "Not applicable; erebus-app does not implement login or user sessions",
@@ -263,6 +263,11 @@
     }
   ],
   "adrs_next_steps": {
+    "adrs": [
+      "ADR-004: no server-side persistence of custom or transient data",
+      "ADR-005: public API with no authentication",
+      "ADR-007: MVVM with factory-pattern components and Domain Hooks"
+    ],
     "pending_decisions": [
       "Final hosting environment (Netlify, Hostinger, or AWS) for erebus-app and erebus-api",
       "Definition of mandatory HTTPS before entering production"
