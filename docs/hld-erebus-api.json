@@ -2,11 +2,11 @@
   "meta": {
     "system": "Erebus API (Backend Service)",
     "hld_owner": "Pedro Paixão",
-    "version": "1.0",
+    "version": "1.1",
     "date": "2026-12-14"
   },
   "objective": {
-    "technical_goal": "Deliver a REST service (Node.js + TypeScript, ES modules) that exposes the read-only Sistema Daemon catalog (weapons, skills, spells, upgrades) backed by an embedded SQLite database, and acts as the synchronous-facing gateway between erebus-app and erebus-engine for rule simulations and calculations via WebSocket.",
+    "technical_goal": "Deliver a REST service (Node.js + TypeScript, ES modules) that exposes the read-only Sistema Daemon catalog (weapons, skills, spells, upgrades) backed by an embedded SQLite database, and acts as the host process for erebus-engine, resolving catalog data and forwarding rule simulations and calculations to the engine through an in-process native binding.",
     "problems_addressed": [
       "No backend currently exists beyond scaffolding (greenfield)",
       "No centralized source of truth for catalog data",
@@ -14,11 +14,11 @@
     ],
     "linked_systems": [
       "erebus-app (REST consumer; source of all inbound HTTP requests)",
-      "erebus-engine (WebSocket counterpart; receives simulation and calculation requests, returns results asynchronously)"
+      "erebus-engine (embedded as a native dependency in the same Node.js process via N-API/node-addon-api; invoked through native function calls, not network communication)"
     ]
   },
   "architecture": {
-    "topology_overview": "Layered backend following MVC combined with Clean Architecture: Controllers receive HTTP requests, delegate to Services, which contain application logic and orchestrate either catalog reads (via Repositories) or simulation requests (via the Engine Client). Dependency injection/inversion is handled by InversifyJS. No hexagonal/ports-and-adapters architecture is applied; the WebSocket integration with erebus-engine is implemented as a regular infrastructure-layer component within the same Clean Architecture layering.",
+    "topology_overview": "Layered backend following MVC combined with Clean Architecture: Controllers receive HTTP requests, delegate to Services, which contain application logic and orchestrate either catalog reads (via Repositories) or simulation requests (via the Engine Client). Dependency injection/inversion is handled by InversifyJS. No hexagonal/ports-and-adapters architecture is applied on the erebus-api side; it consumes erebus-engine's Node Native Adapter as a regular infrastructure-layer dependency within the same Clean Architecture layering.",
     "technologies": [
       "Node.js",
       "TypeScript (ES modules, module: nodenext, target: esnext)",
@@ -27,15 +27,15 @@
       "SQLite (embedded, read-only)",
       "InversifyJS",
       "nodemon",
-      "WebSocket client (library TBD)",
+      "erebus-engine Node Native Adapter (N-API/node-addon-api, compiled as a .node shared library)",
       "Vitest"
     ],
     "deployment": "cloud",
     "patterns": [
       "MVC + Clean Architecture",
       "Dependency injection via InversifyJS",
-      "Controller -> Service -> Repository flow",
-      "Synchronous HTTP request held open until a correlated asynchronous WebSocket response arrives (request/response correlation by ID)"
+      "Controller -> Service -> Repository flow (catalog reads)",
+      "Controller -> Service -> Engine Client flow (simulations/calculations), calling the engine's native binding in-process, with no request/response correlation by ID"
     ]
   },
   "components": [
@@ -55,7 +55,7 @@
       "name": "Services",
       "responsibilities": [
         "Application logic: orchestrate catalog queries or simulation/calculation requests",
-        "Correlate WebSocket responses back to the originating HTTP request"
+        "Resolve all catalog data needed before calling the engine"
       ],
       "dependencies": [
         "Repositories",
@@ -75,12 +75,12 @@
     {
       "name": "Engine Client",
       "responsibilities": [
-        "Maintain the WebSocket connection with erebus-engine",
-        "Send simulation/calculation requests",
-        "Receive asynchronous responses"
+        "Thin wrapper around erebus-engine's Node Native Adapter",
+        "Invoke the engine's Use Cases as in-process native function calls",
+        "Catch native exceptions and translate them into controlled errors"
       ],
       "dependencies": [
-        "erebus-engine"
+        "erebus-engine (embedded native dependency)"
       ]
     },
     {
@@ -101,14 +101,14 @@
       "Service builds the response payload; Controller returns the full JSON for the requested category/item",
       "Simulation/calculation: erebus-app sends PUT with the simulation or conversion payload",
       "Controller validates input, delegates to the Service",
-      "Service forwards the request to the Engine Client, which sends it over WebSocket to erebus-engine, tagged with a correlation ID",
-      "erebus-engine processes the request and returns the result asynchronously",
-      "Engine Client matches the response to the correlation ID and resolves it back to the Service",
-      "Service builds the JSON response; Controller returns it to the client, keeping the original HTTP request pending until resolution"
+      "Service resolves any catalog data the simulation needs (via Repositories) and forwards the fully resolved payload to the Engine Client",
+      "Engine Client calls the corresponding Use Case on erebus-engine's Node Native Adapter as an in-process native function call, tagged with a correlation/trace ID",
+      "erebus-engine processes the request within the same process and returns the result (and any Domain Events) directly to the Engine Client",
+      "Service builds the JSON response from the result; Controller returns it to the client"
     ],
     "data_flow": [
       "Catalog: SQLite (source of truth) -> Repository -> Service -> Controller -> erebus-app",
-      "Simulation: erebus-app -> Controller -> Service -> Engine Client -> erebus-engine -> Engine Client -> Service -> Controller -> erebus-app (no persistence of simulation input/output)"
+      "Simulation: erebus-app -> Controller -> Service (resolves catalog data) -> Engine Client -> erebus-engine Node Native Adapter (in-process call) -> Engine Client -> Service -> Controller -> erebus-app (no persistence of simulation input/output by either erebus-api or erebus-engine)"
     ]
   },
   "data_model": {
@@ -151,11 +151,11 @@
       "sla_limits": "p95 < 150 ms"
     },
     {
-      "name": "Engine WebSocket Client",
-      "kind": "stream",
-      "protocol": "WS/JSON",
+      "name": "Engine Client (erebus-engine Node Native Adapter)",
+      "kind": "sdk",
+      "protocol": "N-API / node-addon-api (in-process function calls, no network)",
       "exposure": "internal",
-      "sla_limits": "hypothesis: 504 on engine response timeout"
+      "sla_limits": "Shares the PRD's overall p95 < 150 ms budget for simulations/calculations"
     }
   ],
   "scalability_availability": {
@@ -167,7 +167,7 @@
     ],
     "caching": "None on the server side; caching is the client's responsibility (erebus-app, via TanStack Query)",
     "partitioning": "Not applicable",
-    "sla_target": "98% uptime for erebus-api"
+    "sla_target": "98% uptime for erebus-api (per PRD)"
   },
   "security": {
     "authentication": "Not applicable in this phase; no login or user sessions",
@@ -178,30 +178,31 @@
     "pii_policy": "No PII is handled; only game catalog and simulation data"
   },
   "observability": {
-    "logs": "Structured (JSON) logs per HTTP request (Controller) and per WebSocket message (Engine Client)",
+    "logs": "Structured (JSON) logs per HTTP request (Controller) and per engine call (Engine Client), with metadata and trace ID only, never full payloads (ADR-004)",
     "metrics": [
       "Latency and error rate per endpoint (catalog and simulation)",
-      "WebSocket communication latency with erebus-engine"
+      "Duration and error rate of the in-process calls to erebus-engine"
     ],
-    "tracing": "Distributed tracing correlating HTTP request -> WebSocket message -> engine response, via a correlation/trace ID"
+    "tracing": "Distributed tracing correlating HTTP request -> in-process engine call -> engine response, via a correlation/trace ID generated by erebus-api and passed into the engine call"
   },
   "risks": [
     {
-      "risk": "Loss of connection/communication with erebus-engine via WebSocket",
+      "risk": "Uncaught native exception from erebus-engine crashing the erebus-api process",
       "probability": "medium",
-      "impact": "Simulation requests fail or time out (504/Gateway Timeout)",
+      "impact": "An unhandled C++ exception could crash the entire Node.js process instead of just failing one request",
       "mitigation": [
-        "Automatic reconnection with backoff",
-        "Configurable per-request timeout"
+        "Engine catches exceptions at its Node Native Adapter boundary and converts them into controlled errors before they cross into JS",
+        "Defensive error handling around every Engine Client call as a second layer of protection"
       ],
-      "contingency_plan": "Return a clear error to the client without dropping the API's own connection state"
+      "contingency_plan": "If boundary crashes cannot be fully eliminated, isolate engine calls behind a worker thread or child process"
     },
     {
-      "risk": "Malformed message between API and engine",
+      "risk": "Invalid or malformed payload sent to the engine",
       "probability": "low",
-      "impact": "Corrupted or lost simulation response",
+      "impact": "Corrupted or incorrect simulation response",
       "mitigation": [
-        "Discard the malformed message with an error log, without dropping the WebSocket connection"
+        "Validate and fully resolve the payload (catalog data included) in the Service layer before calling the Engine Client",
+        "Engine-side input validation as a second layer (see erebus-engine HLD)"
       ],
       "contingency_plan": "Client receives a generic error and may retry"
     },
@@ -216,6 +217,13 @@
     }
   ],
   "adrs_next_steps": {
+    "adrs": [
+      "ADR-001: erebus-engine embedded through N-API, superseding WebSocket",
+      "ADR-003: embedded, read-only SQLite as the catalog database",
+      "ADR-004: no server-side persistence of custom or transient data",
+      "ADR-005: public API with no authentication",
+      "ADR-006: MVC with Clean Architecture, wired via InversifyJS"
+    ],
     "pending_decisions": [
       "Final hosting environment (Netlify or AWS)",
       "Whether HTTPS becomes mandatory before production"
@@ -223,7 +231,7 @@
     "next_steps": [
       "Detail REST route names and payloads for simulation and attribute conversion endpoints in the FDD",
       "Define SQLite table schemas per catalog entity",
-      "Implement the Engine Client WebSocket integration with reconnection/backoff",
+      "Implement the Engine Client as a thin wrapper around erebus-engine's Node Native Adapter, including native exception handling at the boundary",
       "Configure the InversifyJS container and bindings"
     ]
   }

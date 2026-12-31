@@ -1,6 +1,6 @@
 ### PRD: Erebus Engine Ecosystem (erebus-api, erebus-app, erebus-engine)
 
-Version: 1.0
+Version: 1.1 (updated 2026-12-30)
 Date: 2026-12-13
 Owner: Pedro Paixão
 
@@ -37,6 +37,37 @@ Prioritized problems
 
 ---
 
+### Proto-personas
+
+#### Rafael Andrade — Beginner Daemon tabletop player
+
+- **Age:** 16
+- **Background:** High school student who splits his time between school, home, and occasional tabletop sessions, both in-person and online. Has played a handful of sessions in other systems and was recently invited to join a Sistema Daemon campaign.
+- **Goals and motivations:** His prior experience with D&D left him frustrated by the sheer amount of rules and tables to juggle; he felt far more comfortable after finding an online character generator for that system. He wishes something similar existed for Daemon, even if it were just a quick-reference compendium.
+- **Pain points:** Character creation is his main struggle, especially "spending" the point pools most sheets require. He also struggles with Daemon's percentage-based test rolls, since he's used to d20 rolls from other systems. On top of that, he lacks a quick-reference tool that would make him feel more confident during sessions.
+- **Definition of success:** A fast way to look up Daemon's tables so character creation takes far less effort and guesswork.
+- **Quote:** *"Is there a way to quickly look up Daemon's tables to speed up making my character? That would save me soooo much work!"*
+
+#### Eduardo Martins — Experienced Daemon game master
+
+- **Age:** 42
+- **Background:** Runs 2–3 systems proficiently, but has roughly 20 years of experience specifically with Sistema Daemon. Usually narrates online, but also keeps an in-person group with friends. Splits his time between his job at a book publisher, his family (wife and kids), home responsibilities, and whatever time he can carve out to plan and play sessions.
+- **Goals and motivations:** Wants to deliver well-prepared, well-paced sessions without losing excessive time to manual lookups. Also needs to simulate encounters ahead of time to gauge their difficulty, since he's careful to avoid both a TPK and a trivially easy challenge for his group.
+- **Pain points:** Campaign and session planning already takes a lot of his time, mostly due to rule lookups, and simulating an encounter to predict its difficulty is still a manual, time-consuming process. During sessions, when a player needs to check an item's data (e.g., a weapon the group just found), it breaks immersion because it requires stopping to consult the books.
+- **Definition of success:** A tool that speeds up his own planning and that his players can use to look things up on their own during sessions, without breaking immersion or depending on him.
+- **Quote:** *"If I had a tool where I could simulate a fight before the session to calibrate its difficulty, and my players could look up items and rules on their own during the game, I'd get back half the time I spend preparing each session."*
+
+#### Camila Rezende — Game developer seeking a new engine
+
+- **Age:** 38
+- **Background:** Game programmer experienced with Unity, Unreal Engine, and Web stacks, working on games and simulators for the studio that employs her, fully remote. Balances her job with home life, her fiancé, and the preparations for her upcoming wedding — time is a precious asset for her. She is currently building a new mobile MMORPG that will run on the Web, and needs a small, lean engine to accelerate that project.
+- **Goals and motivations:** Wants ready-made, reliable rule systems and validators — since this will run in production — with easy integration into a Web-based stack.
+- **Pain points:** Existing off-the-shelf engines tend to be too large and still require significant adjustments to integrate into her project; many also lack documentation or any real quality guarantee.
+- **Definition of success:** Finding an engine that is reliable and flexible enough to fit her game without requiring extensive adjustments.
+- **Quote:** *"I'd like to find an engine that's reliable and flexible enough to fit my game without needing a lot of adjustments — that would give me more time to worry about my personal life."*
+
+---
+
 ### Goals and metrics
 
 | Goal                                                                                    | Metric                                                                                               | Target                                   |
@@ -54,7 +85,7 @@ In scope
 - Query API (erebus-api) for the Daemon catalog: weapons, skills, spells, upgrades
 - Client application (erebus-app) for browsing and querying the catalog
 - erebus-engine in C++, hexagonal architecture, agnostic to any external game engine, communicating through interfaces
-- Engine-to-API integration via WebSocket
+- Engine-to-API integration via in-process native binding (N-API), per [ADR-001](adrs/ADR-001-engine-api-integration-via-native-binding.md)
 - Broad test coverage on both fronts, following Martin Fowler's Test Pyramid
 
 Out of scope
@@ -112,7 +143,7 @@ Allows the client to send data for one or more characters to the API, which forw
 
 **Known errors**
 
-- Loss of connection/communication with the engine
+- Engine failure, caught at the native binding boundary and returned as 500
 - Invalid or incomplete input data
 
 **Priority:** High (Must have)
@@ -161,31 +192,31 @@ Allows a standalone attribute conversion calculation using the formula Y = K x 2
 **Known errors**
 
 - Invalid or incomplete input data (same as FR-002)
-- Loss of connection/communication with the engine
+- Engine failure, caught at the native binding boundary and returned as 500
 
 **Priority:** High (Must have)
 
 ---
 
-#### FR-005 Engine-to-API communication via WebSocket
+#### FR-005 Engine-to-API communication via in-process native binding
 
-The API maintains a WebSocket connection with erebus-engine, sending processing requests through ports/interfaces defined by the hexagonal architecture and receiving responses asynchronously.
+erebus-engine is compiled as a native `.node` library and embedded in the erebus-api process via N-API/node-addon-api. The API calls the engine's Use Cases as native function calls, with no network between them. Decided in [ADR-001](adrs/ADR-001-engine-api-integration-via-native-binding.md), which superseded the original WebSocket integration.
 
 **Main flow**
 
-- API opens a WebSocket connection with the engine
-- API sends a processing request through a port/interface
-- Engine processes the request and returns a response asynchronously
-- API receives the result and forwards it to the flow that requested it (e.g. FR-002, FR-004)
+- API resolves the catalog data the request needs
+- API calls the engine's Use Case through the Node Native Adapter
+- Engine processes the request in the same process and returns the result
+- API forwards the result to the flow that requested it (e.g. FR-002, FR-004)
 
 **Alternative flows and exceptions**
 
-- Automatic reconnection with backoff on connection loss (hypothesis)
+- If exceptions at the native boundary cannot be fully contained, engine calls are isolated in a worker thread or child process (contingency)
 
 **Known errors**
 
-- Engine response timeout, returned as 504 / Gateway Timeout (hypothesis)
-- Malformed message between API and engine, discarded with an error log, without dropping the connection (hypothesis)
+- C++ exception inside the engine, caught at the native binding boundary and returned as a controlled error (500), without crashing the API process
+- Invalid or malformed payload, rejected by input validation in the API and, as a second layer, in the engine
 
 **Priority:** High (Must have)
 
@@ -229,7 +260,7 @@ Observability
 Reliability and data integrity
 
 - Deterministic engine calculations: the same input must always produce the same output
-- Integrity of the WebSocket connection between API and engine
+- Failure isolation at the native boundary: no C++ exception may cross into the API process uncaught
 
 Quality gates
 
@@ -255,7 +286,7 @@ Accessibility
 
 Approach
 
-- Three decoupled components communicating asynchronously, with no external integrations at this stage
+- Three decoupled components with no external integrations at this stage: erebus-app calls erebus-api over REST, and erebus-engine runs embedded in the erebus-api process
 
 Components
 
@@ -267,7 +298,7 @@ Components
 Integrations
 
 - erebus-app to erebus-api: asynchronous REST
-- erebus-api to erebus-engine: asynchronous WebSocket
+- erebus-api to erebus-engine: in-process native function calls via N-API/node-addon-api (ADR-001)
 - Query results may be cached on the API side
 
 ### Decisions and trade-offs
@@ -276,6 +307,11 @@ Integrations
 
 - **Justification:** enables a multiplatform engine that is agnostic to the external game engine or platform consuming it (Unity, Unreal, Roblox, Web, and others)
 - **Trade-off:** higher development and maintenance complexity compared to a higher-level language
+
+#### Decision: Embed erebus-engine in the erebus-api process via N-API
+
+- **Justification:** removes the network hop and connection management, which bring no benefit while the API runs as a single instance (ADR-001)
+- **Trade-off:** an uncaught native exception can crash the API process, and the engine cannot be deployed or scaled independently
 
 #### Decision: Use SQLite as the catalog database
 
@@ -318,18 +354,27 @@ No external, organizational or technical dependencies were identified for this p
 - **Impact:** The engine remains underused, undermining the long-term licensing goal
 - **Mitigation:**
   - Technical documentation of the engine's interface API
-  - Integration examples via WebSocket
+  - Integration examples for the engine's native interface
   - Outreach within the RPG and developer community
 - **Contingency plan:** Prioritize internal use (own products) as a proof of concept before pursuing external adoption
 
-#### Insufficient WebSocket performance between API and engine under load
+#### Uncaught native exception from erebus-engine crashing the erebus-api process
+
+- **Probability:** Medium
+- **Impact:** The whole API goes down instead of a single request failing
+- **Mitigation:**
+  - Catch every C++ exception at the Node Native Adapter boundary and convert it into a controlled error
+  - Defensive error handling around every engine call in the API
+- **Contingency plan:** Isolate engine calls in a worker thread or child process
+
+#### Insufficient engine performance under load
 
 - **Probability:** Low
 - **Impact:** Response time exceeds the target (p95 > 150 ms), degrading user experience
 - **Mitigation:**
   - Load testing before launch
   - Caching of recurring results
-- **Contingency plan:** Optimize the message protocol or adopt a lighter binary communication format
+- **Contingency plan:** Run engine calls in worker threads, or reopen ADR-001 if the engine needs to scale independently
 
 ---
 
@@ -339,7 +384,7 @@ Objective checklist that defines when the feature is ready.
 
 - 100% of the official catalog (weapons, skills, spells, upgrades) from the base rulebook is registered and available via the API
 - GET endpoints return full data per category, with 404/400 and 500 errors handled correctly
-- PUT endpoint correctly processes simulations (combat, attribute conversion, rule tests), forwarding data to the engine via WebSocket
+- PUT endpoint correctly processes simulations (combat, attribute conversion, rule tests), forwarding data to the engine through the native binding
 - Attribute conversion calculation (Y = K x 2^(Attribute / 6)) is implemented and validated in the engine
 - erebus-app supports browsing, searching, filtering and sorting of the catalog on the client side
 - CORS is correctly configured between the app and the API

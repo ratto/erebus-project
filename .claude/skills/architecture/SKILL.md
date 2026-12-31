@@ -6,8 +6,6 @@ argument-hint: "<decision or system to design>"
 
 # /architecture
 
-> If you see unfamiliar placeholders or need to check which tools are connected, see [CONNECTORS.md](../../CONNECTORS.md).
-
 Create an Architecture Decision Record (ADR) or evaluate a system design.
 
 ## Usage
@@ -22,7 +20,17 @@ Create an Architecture Decision Record (ADR) or evaluate a system design.
 **Evaluate a design**: "Review this microservices proposal"
 **System design**: "Design the notification system for our app"
 
-See the **system-design** skill for detailed frameworks on requirements gathering, scalability analysis, and trade-off evaluation.
+Start from [docs/system-design.md](../../../docs/system-design.md): it condenses the requirements, architecture, scalability limits and trade-offs of the whole Erebus ecosystem. Then read the HLD (`docs/hld-erebus-*.md`) of each project involved and the related ADRs.
+
+## Where to save
+
+| Document | Location |
+|---|---|
+| ADR | `docs/adrs/ADR-[NNN]-[kebab-case-title].md`, with the next free number |
+| System design of the ecosystem | `docs/system-design.md` (a single file; update it, don't create another) |
+
+- A new decision that replaces an older one gets a new ADR. Set the status of the old one to `Superseded by ADR-[NNN]` and keep its content.
+- When an ADR is accepted, update `docs/system-design.md`, the PRD and the HLDs (`.md` and `.json`) it affects.
 
 ## Output — ADR Format
 
@@ -68,15 +76,10 @@ See the **system-design** skill for detailed frameworks on requirements gatherin
 2. [ ] [Follow-up]
 ```
 
-## If Connectors Available
+## Related context
 
-If **~~knowledge base** is connected:
-- Search for prior ADRs and design docs
-- Find relevant technical context
-
-If **~~project tracker** is connected:
-- Link to related epics and tickets
-- Create implementation tasks
+- Search `docs/adrs/` for prior decisions on the same subject before writing a new one.
+- Link the related card of the Erebus board, if there is one. The Trello guardrails in `CLAUDE.md` apply.
 
 ## Tips
 
