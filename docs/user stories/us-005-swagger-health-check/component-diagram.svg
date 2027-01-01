@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#222"/></marker></defs>
+<rect width="1000" height="600" fill="#fff"/>
+<text x="500" y="28" text-anchor="middle" fill="#111" font-size="17" font-weight="bold">erebus-api after US-005 (component diagram)</text>
+<rect x="390" y="50" width="220" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="500" y="67" text-anchor="middle" fill="#111" font-size="11">«application»</text>
+<text x="500" y="85" text-anchor="middle" fill="#111" font-weight="bold">app.ts</text>
+<line x1="390" y1="94" x2="610" y2="94" stroke="#222"  />
+<text x="400" y="111" fill="#111">createApp(container)</text>
+<rect x="80" y="170" width="260" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="210" y="187" text-anchor="middle" fill="#111" font-size="11">«router, /api»</text>
+<text x="210" y="205" text-anchor="middle" fill="#111" font-weight="bold">routes/index.ts</text>
+<line x1="80" y1="214" x2="340" y2="214" stroke="#222"  />
+<text x="90" y="231" fill="#111">createApiRouter(container)</text>
+<rect x="660" y="170" width="260" height="86" fill="#f7f7f7" stroke="#222"/>
+<text x="790" y="187" text-anchor="middle" fill="#111" font-size="11">«router, /api/docs»</text>
+<text x="790" y="205" text-anchor="middle" fill="#111" font-weight="bold">routes/docs.routes.ts</text>
+<line x1="660" y1="214" x2="920" y2="214" stroke="#222"  />
+<text x="670" y="231" fill="#111">GET /openapi.json</text>
+<text x="670" y="249" fill="#111">GET / (Swagger UI)</text>
+<rect x="80" y="280" width="260" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="210" y="297" text-anchor="middle" fill="#111" font-size="11">«router»</text>
+<text x="210" y="315" text-anchor="middle" fill="#111" font-weight="bold">health.routes.ts</text>
+<line x1="80" y1="324" x2="340" y2="324" stroke="#222"  />
+<text x="90" y="341" fill="#111">GET /health</text>
+<rect x="80" y="390" width="260" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="210" y="407" text-anchor="middle" fill="#111" font-size="11">«controller»</text>
+<text x="210" y="425" text-anchor="middle" fill="#111" font-weight="bold">HealthController</text>
+<line x1="80" y1="434" x2="340" y2="434" stroke="#222"  />
+<text x="90" y="451" fill="#111">getHealth(req, res)</text>
+<rect x="80" y="500" width="260" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="210" y="517" text-anchor="middle" fill="#111" font-size="11">«service»</text>
+<text x="210" y="535" text-anchor="middle" fill="#111" font-weight="bold">HealthService</text>
+<line x1="80" y1="544" x2="340" y2="544" stroke="#222"  />
+<text x="90" y="561" fill="#111">getHealth(): HealthDto</text>
+<rect x="380" y="500" width="220" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="490" y="517" text-anchor="middle" fill="#111" font-size="11">«dto»</text>
+<text x="490" y="535" text-anchor="middle" fill="#111" font-weight="bold">HealthDto</text>
+<line x1="380" y1="544" x2="600" y2="544" stroke="#222"  />
+<text x="390" y="561" fill="#111">message: string</text>
+<rect x="660" y="320" width="260" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="790" y="337" text-anchor="middle" fill="#111" font-size="11">«module»</text>
+<text x="790" y="355" text-anchor="middle" fill="#111" font-weight="bold">docs/openapi.ts</text>
+<line x1="660" y1="364" x2="920" y2="364" stroke="#222"  />
+<text x="670" y="381" fill="#111">createOpenApiDocument()</text>
+<rect x="660" y="440" width="260" height="68" fill="#f7f7f7" stroke="#222"/>
+<text x="790" y="457" text-anchor="middle" fill="#111" font-size="11">«module»</text>
+<text x="790" y="475" text-anchor="middle" fill="#111" font-weight="bold">docs/paths/health.ts</text>
+<line x1="660" y1="484" x2="920" y2="484" stroke="#222"  />
+<text x="670" y="501" fill="#111">healthPaths, healthSchemas</text>
+<rect x="390" y="320" width="220" height="44" fill="#f7f7f7" stroke="#222"/>
+<text x="500" y="337" text-anchor="middle" fill="#111" font-size="11">«library»</text>
+<text x="500" y="355" text-anchor="middle" fill="#111" font-weight="bold">swagger-ui-express</text>
+<line x1="390" y1="80" x2="210" y2="170" stroke="#222"  marker-end="url(#a)"/>
+<line x1="610" y1="80" x2="790" y2="170" stroke="#222"  marker-end="url(#a)"/>
+<line x1="210" y1="238" x2="210" y2="280" stroke="#222"  marker-end="url(#a)"/>
+<line x1="210" y1="348" x2="210" y2="390" stroke="#222"  marker-end="url(#a)"/>
+<line x1="210" y1="458" x2="210" y2="500" stroke="#222"  marker-end="url(#a)"/>
+<line x1="340" y1="522" x2="380" y2="522" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="700" y1="256" x2="560" y2="320" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="790" y1="256" x2="790" y2="320" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="790" y1="388" x2="790" y2="440" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="820" y="292" text-anchor="middle" fill="#111" font-size="11">document</text>
+<text x="500" y="590" text-anchor="middle" fill="#111" font-size="11">Solid arrow: uses. Dashed arrow: depends on.</text>
+</svg>
