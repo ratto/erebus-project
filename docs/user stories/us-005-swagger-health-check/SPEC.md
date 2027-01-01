@@ -69,7 +69,7 @@ References: `docs/prd-erebus-ecosystem.md`, `docs/hld-erebus-api.md`, ADR-005 (p
 
 - Path of the documentation page and of the API description: for the PLAN (suggested: `/api/docs`).
 - Where the permanent rule is recorded (`CLAUDE.md`, API HLD or both): for the PLAN.
-- `erebus-api/package.json` declares version `1.0.0`, while `CLAUDE.md` says a major version marks the MVP, which has not been delivered. The documentation page normally shows an API version: the human decides which one, since only the human changes the major version.
+- Resolved (2027-01-01, human decision): the API version is `0.1.0`, set in `erebus-api/package.json` on this feature branch; the documentation page shows the version of that file.
 
 ## Token usage
 
