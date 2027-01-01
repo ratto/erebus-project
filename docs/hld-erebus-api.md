@@ -192,6 +192,7 @@ Associated ADRs
 - [ADR-004](adrs/ADR-004-no-server-side-persistence-for-custom-data.md): no server-side persistence of custom or transient data
 - [ADR-005](adrs/ADR-005-public-api-no-authentication.md): public API with no authentication
 - [ADR-006](adrs/ADR-006-api-mvc-clean-architecture-with-di.md): MVC with Clean Architecture, wired via InversifyJS
+- [ADR-008](adrs/ADR-008-api-openapi-document-in-typescript.md): OpenAPI document written in TypeScript, served by Swagger UI
 
 Pending decisions
 - Final hosting environment (Netlify or AWS)

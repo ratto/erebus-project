@@ -250,7 +250,8 @@
       "ADR-003: embedded, read-only SQLite as the catalog database",
       "ADR-004: no server-side persistence of custom or transient data",
       "ADR-005: public API with no authentication",
-      "ADR-006: MVC with Clean Architecture, wired via InversifyJS"
+      "ADR-006: MVC with Clean Architecture, wired via InversifyJS",
+      "ADR-008: OpenAPI document written in TypeScript, served by Swagger UI"
     ],
     "pending_decisions": [
       "Final hosting environment (Netlify or AWS)",
