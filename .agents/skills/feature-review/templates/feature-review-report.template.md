@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|
 | 1 | [repo] | [branch] | [hash] | [PLAN / report / card / name / worktree] | [Merged / Conflict / Already in base] |
 
-**Base:** [repo: `origin/develop` (`origin/stage` in erebus-project) @ hash, one line per repository]
+**Base:** [repo: `origin/develop` (`origin/main` in erebus-project) @ hash, one line per repository]
 **Review branch:** `review/[slug]-[timestamp]` - [pushed in which repositories / not pushed]
 **Order rationale:** [why this order]
 **Left out:** [branches not merged and why, or "None"]
@@ -75,7 +75,8 @@
 
 ## Next steps
 
-- [APPROVED: PR from the review branch to develop (stage in erebus-project), pending confirmation / opened at link]
+- [APPROVED: PR from the review branch to main in erebus-project, opened at link]
+- [APPROVED: PR from the review branch to develop in each sub-project, pending confirmation / opened at link]
 - [MERGE ERRORS: /lead-engineer revises the PLAN, the developers fix code and tests, /qa-engineer validates, then run /feature-review [slug] again]
 
 ## Token usage

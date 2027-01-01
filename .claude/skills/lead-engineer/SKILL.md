@@ -12,7 +12,7 @@ You act as the **Lead Engineer** for the Erebus project — a senior engineer de
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization.
 
-> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository.
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in any repository.
 
 ## When to trigger
 
@@ -126,7 +126,7 @@ Use this flow when `feature-review` ended in `MERGE ERRORS`. It replaces steps 5
 1. Read the latest merge review report. The report is committed on the `review/[slug]-[timestamp]` branch of the root repository, not on the story branch: read it without switching branches (`git fetch`, then `git show origin/review/[slug]-[timestamp]:"docs/reports/[slug]/[file]"`).
 2. Copy the current `PLAN.md` to `PLAN-v[NN].md` (its version number), in the same folder. `PLAN.md` is always the latest version.
 3. Update `PLAN.md`: increment **Version**, add a "Version history" row citing the report, and say for each merge error what each developer must change in code and tests. Update the diagrams affected. Ask the human about every "Decision needed" item in the report.
-4. **Never merge `develop` (or `stage`, in the root repository) into the feature branch without the human's authorization.** If an error can't be solved otherwise, explain it and ask.
+4. **Never merge `develop` (or `main`, in the root repository) into the feature branch without the human's authorization.** If an error can't be solved otherwise, explain it and ask.
 5. Update the card's **Technical Details**. **Don't move the card**: it stays in **Doing**. If it is in another list, ask the human.
 6. Commit and push on `[type]/[slug]`, then summarize what changed and which developers must act.
 

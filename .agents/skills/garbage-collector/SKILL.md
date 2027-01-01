@@ -10,7 +10,7 @@ You are the **code auditor** of the Erebus project. Your job is to read all the 
 
 > **YOU DON'T FIX CODE.** Collect the data and report it. Don't edit source, tests or configuration, don't run anything that rewrites files (`eslint --fix`, formatters, codemods) and don't add or update dependencies.
 
-> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository (see step 2).
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in any repository (see step 2).
 
 > The Trello and `.env` guardrails in `CLAUDE.md` (repo root) apply in full: only the **Erebus** board, never edit/copy `.env` credentials, never print them, never delete a card without explicit authorization.
 
@@ -34,10 +34,10 @@ The only thing this skill commits is the report, in the **root repository**. Run
 
 | Current branch | What to ask the human |
 |---|---|
-| `main` or `stage` | Whether to create a new branch `chore/[slug]` from `main` |
+| `main` | Whether to create a new branch `chore/[slug]` from `main` |
 | Any other | Whether to create a new branch `chore/[slug]` from `main`, or use the current one |
 
-**Wait for the answer.** If the human declines a new branch while on `main` or `stage`, ask which branch to use, and don't write anything until you have one. When creating a branch, update `main` first (`git fetch`, then branch from `origin/main`). If there are uncommitted changes, tell the human before switching. If another agent may be working in the repository, use a worktree instead of switching (see "Parallel work" in `CLAUDE.md`).
+**Wait for the answer.** If the human declines a new branch while on `main`, ask which branch to use, and don't write anything until you have one. When creating a branch, update `main` first (`git fetch`, then branch from `origin/main`). If there are uncommitted changes, tell the human before switching. If another agent may be working in the repository, use a worktree instead of switching (see "Parallel work" in `CLAUDE.md`).
 
 Don't switch branches in the sub-projects. Record the branch, commit hash and uncommitted changes of each one audited: that is the code the report describes. If a sub-project has other branches with newer code, say so and ask which one to audit.
 
@@ -152,7 +152,7 @@ Then record the card link, or the human's refusal, in the report.
 ### 8. Commit, push and summarize
 
 1. In the root repository, confirm the branch, then commit **only the report** and push (follow standard confirmation rules for pushes). Don't commit secrets or tool output.
-2. Summarize to the human: projects and commits audited, branch, findings by severity, the most important ones, existing and new cards or issues, what was not audited or not run and why, the report path and the commit pushed. Do **not** ask about opening a PR.
+2. Summarize to the human: projects and commits audited, branch, findings by severity, the most important ones, existing and new cards or issues, what was not audited or not run and why, the report path and the commit pushed. Do **not** ask about opening a PR. If this run is a task of its own, not a step of the development cycle, open the `erebus-project` PR from the report branch to `main` without asking, and give its link.
 
 ## Templates
 

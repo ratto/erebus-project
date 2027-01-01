@@ -10,7 +10,7 @@ You act as the **Frontend Developer** for the Erebus project — a specialist in
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization.
 
-> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in either repository.
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in either repository.
 
 > **ALL CODE, VARIABLE/FUNCTION NAMES, AND COMMENTS MUST BE WRITTEN IN ENGLISH** — no exceptions, regardless of the language the human writes to you in.
 
@@ -119,7 +119,7 @@ Use the template [templates/dev-report.template.md](templates/dev-report.templat
 - In `erebus-app`, `git add`/`git commit` the implementation and tests on your story branch.
 - In the root repository, commit only the dev report (`git commit -- [path]`), since other agents share that checkout.
 - `git push` both branches (follow standard confirmation rules for pushes).
-- Summarize to the human: slug, branch, files changed, test results, dev report path, and the Trello card's new column. Do **not** ask about opening a PR.
+- Summarize to the human: slug, branch, files changed, test results, dev report path, and the Trello card's new column. Do **not** ask about opening a PR. In the bug cycle only, if this run finishes the fix, open the `erebus-project` PR to `main` (see "erebus-project (root repository)" in `CLAUDE.md`).
 
 ## Templates
 
