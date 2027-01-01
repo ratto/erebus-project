@@ -61,6 +61,7 @@ erebus-api gains a public API documentation and `GET /api/health` replaces the h
 
 ## Next steps
 
+- ADR-008 (docs only) was added on the feature branch after the review and merged into the review branch without conflicts
 - PRs from the review branches to `develop` (erebus-api) and `stage` (erebus-project), pending confirmation
 
 ## Token usage
@@ -68,6 +69,7 @@ erebus-api gains a public API documentation and `GET /api/health` replaces the h
 | Activity | Agent / skill | Model | Input tokens | Output tokens | Duration | Approx. cost (USD) |
 | -------- | ------------- | ----- | ------------ | ------------- | -------- | ------------------ |
 | Merge review, checks, card and report | feature-review | claude-sonnet-5-6 | 671,774 | 5,054 | 1.9 min | 0.14 |
-| **Total** | | | 671,774 | 5,054 | 1.9 min | 0.14 |
+| ADR-008, after the review | architecture | claude-sonnet-5-6 | 465,118 | 4,219 | 0.5 min | 0.10 |
+| **Total** | | | 1,136,892 | 9,273 | 2.4 min | 0.24 |
 
 **Pricing source:** https://platform.claude.com/docs/en/about-claude/pricing (rates read 2027-01-01, as recorded for US-002). USD per million tokens, as input / 5 min cache write / 1 h cache write / cache read / output: claude-sonnet-5-6 2 / 2.50 / 4 / 0.10 / 10.
