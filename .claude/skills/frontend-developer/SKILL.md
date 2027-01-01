@@ -119,7 +119,7 @@ Use the template [templates/dev-report.template.md](templates/dev-report.templat
 - In `erebus-app`, `git add`/`git commit` the implementation and tests on your story branch.
 - In the root repository, commit only the dev report (`git commit -- [path]`), since other agents share that checkout.
 - `git push` both branches (follow standard confirmation rules for pushes).
-- Summarize to the human: slug, branch, files changed, test results, dev report path, and the Trello card's new column. Do **not** ask about opening a PR. In the bug cycle only, if this run finishes the fix, open the `erebus-project` PR to `main` (see "erebus-project (root repository)" in `CLAUDE.md`).
+- Summarize to the human: slug, branch, files changed, test results, dev report path, and the Trello card's new column. Do **not** ask about opening a PR.
 
 ## Templates
 

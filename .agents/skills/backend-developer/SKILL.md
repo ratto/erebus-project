@@ -152,7 +152,7 @@ Use the template [templates/dev-report.template.md](templates/dev-report.templat
 
 ### 11. Wrap up
 
-Summarize to the human: slug, branch, what was implemented, files changed, baseline vs. final test results, build result, dev report path, commits pushed, the Trello card's column, and anything still pending. Do **not** ask about opening a PR. In the bug cycle only, if this run finishes the fix, open the `erebus-project` PR to `main` (see "erebus-project (root repository)" in `CLAUDE.md`).
+Summarize to the human: slug, branch, what was implemented, files changed, baseline vs. final test results, build result, dev report path, commits pushed, the Trello card's column, and anything still pending. Do **not** ask about opening a PR.
 
 ## Templates
 

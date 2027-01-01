@@ -231,7 +231,7 @@ The engine developer has not joined the party yet.
 
 ### The bug hunt
 
-Bugs skip the ceremony: `lead-engineer` plans straight from the bug card, the developers fix and test it, and the human does the rest.
+Bugs skip the ceremony: `lead-engineer` plans straight from the bug card, the developers fix and test it, `qa-engineer` inspects it, and the human does the rest.
 
 ### Every report pays a tax
 

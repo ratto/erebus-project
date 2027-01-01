@@ -11,11 +11,13 @@
 
 | Item | Details | Source | Level |
 | --- | --- | --- | --- |
-| [name/entry] | [value(s), rule text, stats...] | [catalog file + `id` and manual section, or URL] | [1 Canonical / 2 Official / 3 Community curated / 4 Community discussion] |
+| [name/entry] | [value(s), rule text, stats...] | [catalog file + `id` and manual section, or URL] | [N1 Official book / N2 Official sites / N3 Community sites / N4 Off-base, under discussion] |
 
-## Known divergences / ambiguities
+## Conflicts and divergences
 
-- [Any documented source conflict, preserved and flagged rather than resolved — cite the divergence id, e.g. `critical-index-rounding`]
+| Item | Conflicting results (level and source) | Decision | Decided by |
+| --- | --- | --- | --- |
+| [name/entry] | [each result, with its level and source; for a documented divergence, its id, e.g. `critical-index-rounding`] | [what prevails, both accepted, or **pending decision**] | [human / level priority / agent, with the reason] |
 
 ## House rule suggestions
 
