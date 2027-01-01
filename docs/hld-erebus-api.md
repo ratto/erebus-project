@@ -1,6 +1,6 @@
 ### HLD: Erebus API (Backend Service)
 
-Version: 1.2 (updated 2026-12-31)
+Version: 1.3 (updated 2027-01-01)
 Date: 2026-12-14
 Owner: Pedro Paixão
 
@@ -30,12 +30,14 @@ Main technologies
 - nodemon (dev-loop runner)
 - erebus-engine Node Native Adapter (N-API/node-addon-api, compiled as a `.node` shared library) for in-process engine communication
 - Vitest (unit and integration tests)
+- swagger-ui-express, serving an OpenAPI 3.1 document written as typed TypeScript objects
 - Oxlint with type-aware rules (`oxlint-tsgolint`); `typescript-eslint` does not support TypeScript 7
 
 Adopted patterns
 - MVC + Clean Architecture
 - Dependency injection via InversifyJS
 - Controller → Service → Repository flow (catalog reads)
+- Documented endpoints: Every new or changed public endpoint is documented in `src/docs/` in the same increment; `npm test` fails when the routes and the OpenAPI document disagree.
 - Controller → Service → Engine Client flow (simulations/calculations), calling the engine's native binding directly in-process; no request/response correlation by ID is needed since the call is a regular synchronous/async native function call, not a message over a network connection
 
 ---
@@ -47,6 +49,7 @@ Adopted patterns
 | Services | Application logic: orchestrate catalog queries or simulation/calculation requests, resolving all catalog data needed before calling the engine | Repositories, Engine Client |
 | Repositories | Read-only access to SQLite via Knex, one per catalog entity | SQLite, Knex |
 | Engine Client | Thin wrapper around erebus-engine's Node Native Adapter; invokes the engine's Use Cases as in-process native function calls and catches/translates any native exception into a controlled error | erebus-engine (embedded native dependency) |
+| API Documentation | Describes every public endpoint in an OpenAPI document and serves it with Swagger UI | openapi-types, swagger-ui-express |
 | Inversify Container | Resolves and wires dependencies between Controllers, Services, Repositories and the Engine Client | InversifyJS |
 
 No server-side caching component exists; catalog caching is the client's responsibility (erebus-app, via TanStack Query).
@@ -101,6 +104,8 @@ Source of truth
 ### Public interfaces
 | Name | Kind | Protocol | Exposure | SLAs/Limits |
 | ---- | ---- | ---------- | --------- | ------------- |
+| Health Check `GET /api/health` (the API process is serving requests; database and engine are not checked) | API | REST/JSON | External (public, no auth) | p95 < 150 ms |
+| API documentation `GET /api/docs` and `GET /api/docs/openapi.json` | Documentation | HTML and JSON (OpenAPI 3.1) | External (public, no auth) | None defined |
 | Catalog GET endpoints (skills, enhancements, magics, melee weapons, ranged weapons, firearms, defensive equipment) | API | REST/JSON | External (public, no auth) | p95 < 150 ms |
 | Simulation PUT endpoint (route TBD) | API | REST/JSON | External (public, no auth) | p95 < 150 ms |
 | Attribute conversion PUT endpoint (route TBD) | API | REST/JSON | External (public, no auth) | p95 < 150 ms |
