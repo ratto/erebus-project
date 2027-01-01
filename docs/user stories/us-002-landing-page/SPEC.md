@@ -22,11 +22,12 @@ the game master, who need to look rules up quickly, and the game developer looki
 
 **Design sources** (`docs/design system/`):
 
-- `design-system.md`: tokens, typography, form rules.
+- `design-system.md` (v1.1): tokens, typography, form rules.
 - `Erebus Landing.dc.html` and `Erebus Landing Dark.dc.html`: layout and draft copy of the page in the light and dark themes.
 
-The mockups give the layout and the tone. Their copy is not final: where it conflicts with this SPEC, this
-SPEC wins.
+The mockups give the layout, the colors and the typography, and prevail over `design-system.md` on those
+(decided 2027-01-01; the document was updated to match, Emenda 3). Their copy is not final: where it
+conflicts with this SPEC, this SPEC wins.
 
 ## Goal and success criteria
 
@@ -152,9 +153,6 @@ SPEC wins.
 - **Design system and PRD:** `design-system.md` cites documents that are not in this repository (a "PRD Fase
   1" and a weapon taxonomy ADR) and defines source levels and the governing skill field. Should they enter the
   PRD and the ADRs?
-- **Mockups and design system:** the dark mockup uses colors that are not tokens (`#E0563B`, `#CFC5B2`), and
-  both mockups set buttons in the monospaced face, while the design system says buttons use Alegreya Sans. The
-  PLAN settles both, keeping text contrast at 4.5:1 or more.
 - **Foundation without consumers:** removing the "hello world" may leave shared parts of US-001 unused (such
   as the HTTP client). The PLAN decides what stays.
 
@@ -165,6 +163,7 @@ SPEC wins.
 | Interview, SPEC and card | business-analyst | claude-sonnet-5-6 | 2,318,497 | 24,487 | 8 min (includes waiting for answers) | 0.95 |
 | Pricing lookup | web-fetch agent | claude-haiku-5-5 | 28,708 | 1,333 | 7 s | 0.00 |
 | Pricing lookup | web-fetch agent | claude-haiku-5-5 | 28,575 | 878 | 4 s | 0.00 |
-| **Total** | | | 2,375,780 | 26,698 | 8 min | 0.96 |
+| Revision: design system aligned to the mockups (measured since the previous row) | business-analyst | claude-sonnet-5-6 | 953,964 | 8,625 | Not available | 0.27 |
+| **Total** | | | 3,329,744 | 35,323 | Not available | 1.23 |
 
 **Pricing source:** https://platform.claude.com/docs/en/about-claude/pricing (read 2027-01-01). USD per million tokens, as input / 5 min cache write / 1 h cache write / cache read / output: claude-sonnet-5-6 2 / 2.50 / 4 / 0.10 / 10; claude-haiku-5-5 0.10 / 0.125 / 0.20 / 0.01 / 0.50.

@@ -2,7 +2,7 @@
 
 - **Autor:** rattopedro@gmail.com
 - **Data:** 2026-09-10
-- **Status:** v1 — direção escolhida: **Códice** (Opção A), corpo em sans, prioridade em densidade de dados
+- **Status:** v1.1 (2027-01-01) — direção escolhida: **Códice** (Opção A), corpo em sans, prioridade em densidade de dados; cores e controles alinhados aos mockups
 - **Documentos relacionados:** `uploads/prd.md` (PRD Fase 1), `uploads/sistema-daemon-manual-basico.md` (Módulo Básico, v1.04 Dez/2022), `docs/decisions/ADR-001-weapon-taxonomy-melee-ranged-firearms.md`
 - **Escopo:** identidade visual e componentes de `erebus-app` (Fase 1 e adiante)
 
@@ -122,6 +122,7 @@ Impressão em madeira: linho cru, preto absoluto, um único sanguíneo. Sem grad
 | **Data da decisão** | 2026-09-10 |
 | **Critério dominante** | Densidade de dados |
 | **Emenda 1** | **Sem serifa em texto corrido.** Serifa (EB Garamond) fica restrita a display ≥26px: títulos de tela, nome da entidade no detalhe. Todo parágrafo, rótulo, botão e controle usa **Alegreya Sans** (sans humanista, casa com a paleta quente sem o custo de legibilidade da serifa em tela). Dados seguem em IBM Plex Mono. |
+| **Emenda 3** (2027-01-01) | **Os mockups `Erebus *.dc.html` prevalecem** sobre este documento em cor e tipografia. Botões, abas de tema e controles de filtro e ordenação usam **IBM Plex Mono** em caixa-alta (revoga essa parte da Emenda 1; parágrafos e rótulos de formulário em texto corrido seguem em Alegreya Sans). O tema escuro usa dois vermelhos: `accent` para filetes e preenchimentos e `accent-text` para texto. |
 | **Emenda 2** | **Tabela é o padrão de listagem**, não a grade de cards — colunas Arma / Perícia / Dano / IN / Alcance / Fonte, linhas zebradas de 9px de padding, cabeçalho em bloco de tinta. Cards ficam reservados a resultados heterogêneos (busca global). |
 
 ### Alternativas consideradas (arquivadas)
@@ -138,27 +139,34 @@ Impressão em madeira: linho cru, preto absoluto, um único sanguíneo. Sem grad
 | `bg` | `#EFE6D4` pergaminho | `#12100E` velino queimado |
 | `surface` | `#F7F1E3` fólio | `#1B1815` fólio noturno |
 | `ink` | `#211B14` tinta | `#E8E0D0` osso |
+| `ink-secondary` (parágrafo, navegação) | `#4A4034` | `#CFC5B2` |
 | `ink-muted` | `#6B5E4B` | `#9A8F7D` |
-| `rule` | `#CBBC9E` (linhas de tabela: `#DED0B4`) | `#332C24` |
-| `accent` | `#A32A1E` vermelhão | `#C43A22` sangue seco |
+| `rule` | `#CBBC9E` (linhas de tabela: `#DED0B4`) | `#332C24` (linhas de tabela: `#2B251E`) |
+| `accent` (filetes, bordas, preenchimentos) | `#A32A1E` vermelhão | `#C43A22` sangue seco |
+| `accent-text` (texto e links) | `#A32A1E` (hover: `#7E1E15`) | `#E0563B` (hover: sublinhado) |
 | `accent-2` | `#9C7A2E` ouro (texto sobre claro: `#7C5F22`) | `#A98A3E` ouro fosco |
+
+**Faixa invertida** (landing page): seções escuras nos dois temas, com fundo `#0B0A09`, superfície `#141210`, filete `#332C24`, texto `#E8E0D0` e secundário `#9A8F7D`.
+
+**Contraste no escuro:** `#C43A22` como texto fica em 3,35:1 sobre `surface`, abaixo do mínimo; `#E0563B` fica em 4,68:1.
 
 **Tipografia**
 
 | Papel | Fonte | Tamanhos |
 |---|---|---|
-| Display | EB Garamond 500 | 26 / 34 / 42 / 46 / 60 — nunca abaixo de 26px |
-| Corpo e UI | Alegreya Sans 400/500/700 | 15 (secundário) · 16 (célula de tabela) · 19 (parágrafo) · 21 (campo destacado) |
-| Dados e proveniência | IBM Plex Mono 400/500 | 11 (rótulo caixa-alta, `letter-spacing` 0.1–0.18em) · 12 (badge) · 13 (célula) · 18–24 (valor em destaque) |
+| Display | EB Garamond 500 | 26 / 27 / 28 / 30 / 34 / 42 / 46 / 60, nunca abaixo de 26px; título principal da landing fluido de 46 a 104 |
+| Corpo e UI | Alegreya Sans 400/500/700 | 15 (secundário, navegação) · 16 (célula de tabela) · 17 (texto de apoio) · 19 (parágrafo; 19 a 23 no hero) · 21 (campo destacado) |
+| Dados, proveniência e controles | IBM Plex Mono 400/500 | 11 (rótulo caixa-alta, `letter-spacing` 0.1–0.18em) · 12 (badge, botão secundário) · 13 (célula, botão) · 14 (bloco de código) · 16 (valor de campo) · 28 a 40 (número em destaque) |
 
 **Componentes — decisões fixadas**
 
 - **SourceLevelBadge** — retângulo sem raio, texto `N1 · CANÔNICO` / `N2 · OFICIAL` / `N3 · COMUNIDADE` em mono 12px. N1 borda+texto vermelhão, N2 borda+texto ouro, N3 borda **tracejada** cinza-tinta. Nível legível sem cor: o rótulo é textual e N3 se distingue pelo traço. Em célula de tabela, forma curta `N1`/`N2`/`N3` com a mesma cor.
-- **EntityTable** — cabeçalho `bg: ink`, texto `surface`, mono 11px `letter-spacing: .1em`; linhas alternadas `surface`/`bg`, separador `#DED0B4`, padding `9px 14px`. Números sempre mono, alinhados à esquerda (colunas estreitas de largura fixa).
+- **EntityTable** — cabeçalho `bg: ink`, texto `surface`, mono 11px `letter-spacing: .1em`; linhas alternadas `surface`/`bg`, separador `#DED0B4` (escuro: `#2B251E`), padding `9px 16px` (`10px 16px` na tela de busca). Números sempre mono, alinhados à esquerda (colunas estreitas de largura fixa).
 - **SkillGroupField** — no detalhe, bloco com filete de 3px em `accent` à esquerda, rótulo mono `PERÍCIA QUE GOVERNA`, valor em sans 21px/500. Nunca colapsa em metadado secundário (ADR-001).
 - **TaxonomyNote** — na listagem de armas à distância, faixa com filete de 3px em `accent-2`: arcos e bestas testam `Armas Brancas*`.
 - **ProvenanceBlock** — badge + `source` + `editionOrVersion` em mono 12px, dentro de `surface` com borda `rule`.
-- **FilterBar** — controles retangulares sem raio, mono 13px caixa-alta; facetas: nível de fonte, atributo-base, faixa de custo, alcance, calibre e **Época/Tipo de Campanha**.
+- **Button** — retângulo sem raio, mono 13px caixa-alta, `letter-spacing` 0.1–0.12em. Primário: fundo `ink`, texto `surface`. Secundário: borda de 1px em `ink`, sem preenchimento.
+- **FilterBar** — controles retangulares sem raio, mono 12–13px caixa-alta; facetas: nível de fonte, atributo-base, faixa de custo, alcance, calibre e **Época/Tipo de Campanha**.
 - **ErrorState** — título em `accent` sans 16px/500 + explicação em `ink-muted` 15px. Cobre API indisponível e 404.
 - **Forma geral** — raio 0, filetes de 1px, filete de acento de 3px como único ornamento; sem sombra, sem gradiente.
 
