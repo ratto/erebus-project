@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" viewBox="0 0 720 380" font-family="sans-serif" font-size="13" text-anchor="middle">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect width="720" height="380" fill="#fff"/>
+  <circle cx="360" cy="24" r="9"/>
+  <path d="M360 33V58" stroke="#000" marker-end="url(#a)"/>
+  <path d="M360 60L384 84L360 108L336 84Z" fill="#fff" stroke="#000"/>
+  <path d="M336 84H180V128M384 84H540V128" fill="none" stroke="#000" marker-end="url(#a)"/>
+  <text x="255" y="76">[npm test]</text>
+  <text x="468" y="76">[npm run test:coverage]</text>
+  <g fill="#fff" stroke="#000">
+    <rect x="70" y="130" width="220" height="46" rx="16"/>
+    <rect x="430" y="130" width="220" height="46" rx="16"/>
+    <rect x="70" y="206" width="220" height="46" rx="16"/>
+    <rect x="430" y="206" width="220" height="46" rx="16"/>
+    <rect x="430" y="282" width="220" height="46" rx="16"/>
+  </g>
+  <text x="180" y="150">Load Vite config</text><text x="180" y="167">(React Compiler on)</text>
+  <text x="540" y="150">Load Vite config</text><text x="540" y="167">(app: React Compiler off)</text>
+  <text x="180" y="234">Run the Vitest suite</text>
+  <text x="540" y="226">Run the Vitest suite</text><text x="540" y="243">with V8 coverage of src/</text>
+  <text x="540" y="302">Write text, HTML and</text><text x="540" y="319">JSON summary to coverage/</text>
+  <path d="M180 176V204M540 176V204M540 252V280M180 252V354H349M540 328V354H371" fill="none" stroke="#000" marker-end="url(#a)"/>
+  <circle cx="360" cy="354" r="11" fill="#fff" stroke="#000"/><circle cx="360" cy="354" r="6"/>
+</svg>
