@@ -132,7 +132,7 @@ In `erebus-app`, `erebus-api` and `erebus-engine`:
 | Work type | Create the new branch from | Open the PR to | Notes |
 |---|---|---|---|
 | Feature | `release` | `develop` | |
-| Bug | `main` | `main` | Agents plan and implement. The human tests, opens the PR and does the later merges. |
+| Bug | `main` | `main` | Agents plan, implement and assure quality. The human tests, opens the PR and does the later merges. |
 | Other (chore, docs, test, ...) | `release` | `release` | |
 
 Branches are named `[type]/[slug]`, with type `feature`, `bugfix`, `chore`, `docs` or `test`, and use the same name in every repository the work touches. `lead-engineer` creates them.
@@ -252,7 +252,7 @@ graph TD
 
 ### Bug cycle
 
-`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test. Everything after that is human: testing, the PR to `main` (to `stage` in `erebus-project`) and the later merges. `qa-engineer` and `feature-review` are not part of it.
+`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test; then `qa-engineer`, in a new agent, writes a regression E2E test (when applicable), verifies the tests and writes the QA report. The card stays in **Doing**. A `REJECTED` verdict sends the work back to the developers, as in [QA rejection](#qa-rejection). Everything after an approving report is human: testing, the PR to `main` (to `stage` in `erebus-project`) and the later merges. `feature-review` is not part of it.
 
 ### After Done (human only)
 
