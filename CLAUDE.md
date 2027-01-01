@@ -61,6 +61,7 @@ npm run lint       # eslint .
 npm run preview    # preview production build
 npm test           # vitest run
 npm run test:watch # vitest
+npm run test:coverage # vitest run with V8 coverage, report in coverage/; React Compiler off
 npm run e2e        # cypress run (needs the dev server running)
 npm run e2e:open   # cypress open
 ```
@@ -100,6 +101,7 @@ npm start          # run the compiled API
 npm run lint       # oxlint --deny-warnings
 npm test           # vitest run
 npm run test:watch # vitest
+npm run test:coverage # vitest run with V8 coverage, report in coverage/
 ```
 
 Stack notes:
@@ -133,7 +135,7 @@ In `erebus-app`, `erebus-api` and `erebus-engine`:
 |---|---|---|---|
 | Feature | `release` | `develop` | |
 | Bug | `main` | `main` | Agents plan, implement and assure quality. The human tests, opens the PR and does the later merges. |
-| Other (chore, docs, test, ...) | `release` | `release` | |
+| Other (chore, docs, test, ...) | `release` | `release` | `Infra` cards use `chore` branches. |
 
 Branches are named `[type]/[slug]`, with type `feature`, `bugfix`, `chore`, `docs` or `test`, and use the same name in every repository the work touches. `lead-engineer` creates them.
 
@@ -195,7 +197,7 @@ Versioning each project matters. Each one is versioned independently as `major.m
 
 Cards are classified with two kinds of labels:
 
-- **Type** — `Bug`, `Feature`, `Chore`, `Docs` or `Test`. Every card has exactly one type label.
+- **Type** — `Bug`, `Feature`, `Chore`, `Docs`, `Test` or `Infra` (tooling and infrastructure). Every card has exactly one type label.
 - **Project** — `erebus-app`, `erebus-api` and/or `erebus-engine`. A card may have none, one or several, according to the projects it affects. For example, a `Feature` may affect more than one project at once, while a card specifying documentation to be gathered will probably have no project label.
 
 Whoever creates a card sets its labels at creation:
