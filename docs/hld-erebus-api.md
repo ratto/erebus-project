@@ -1,6 +1,6 @@
 ### HLD: Erebus API (Backend Service)
 
-Version: 1.1 (updated 2026-12-30)
+Version: 1.2 (updated 2026-12-31)
 Date: 2026-12-14
 Owner: Pedro Paixão
 
@@ -23,13 +23,14 @@ Deployment environment
 - Topology: single backend instance, no horizontal replication planned for this phase (SQLite file-based database does not support easy multi-instance concurrency)
 
 Main technologies
-- Node.js, TypeScript (ES modules, `module: nodenext`, `target: esnext`)
+- Node.js 26, TypeScript 7 (ES modules, `module: nodenext`, `target: esnext`)
 - Express.js
 - Knex (query builder) over SQLite (embedded, read-only)
 - InversifyJS (dependency injection/inversion)
 - nodemon (dev-loop runner)
 - erebus-engine Node Native Adapter (N-API/node-addon-api, compiled as a `.node` shared library) for in-process engine communication
 - Vitest (unit and integration tests)
+- Oxlint with type-aware rules (`oxlint-tsgolint`); `typescript-eslint` does not support TypeScript 7
 
 Adopted patterns
 - MVC + Clean Architecture

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="690" viewBox="0 0 980 690" font-family="Arial, sans-serif" font-size="13" fill="#1f2933">
+<title>US-001 · erebus-api hello world (MVC + Clean Architecture)</title>
+<defs>
+<marker id="open" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L10,6 L1,11" fill="none" stroke="#1f2933"/></marker>
+<marker id="triangle" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L12,7 L1,13 Z" fill="#ffffff" stroke="#1f2933"/></marker>
+</defs>
+<rect width="980" height="690" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="bold">US-001 · erebus-api hello world (MVC + Clean Architecture)</text>
+<rect x="40" y="70" width="230" height="46" fill="#ffffff" stroke="#1f2933"/><text x="155" y="88" text-anchor="middle" font-size="11">«composition root»</text><text x="155" y="106" text-anchor="middle" font-weight="bold">server.ts</text>
+<rect x="380" y="70" width="260" height="76" fill="#ffffff" stroke="#1f2933"/><text x="510" y="88" text-anchor="middle" font-size="11">«factory»</text><text x="510" y="106" text-anchor="middle" font-weight="bold">createContainer</text><line x1="380" y1="116" x2="640" y2="116" stroke="#1f2933"/><text x="388" y="134" font-size="12">+ createContainer(): Container</text>
+<rect x="40" y="200" width="270" height="76" fill="#ffffff" stroke="#1f2933"/><text x="175" y="218" text-anchor="middle" font-size="11">«factory»</text><text x="175" y="236" text-anchor="middle" font-weight="bold">createApp</text><line x1="40" y1="246" x2="310" y2="246" stroke="#1f2933"/><text x="48" y="264" font-size="12">+ createApp(container): Express</text>
+<rect x="380" y="200" width="260" height="76" fill="#ffffff" stroke="#1f2933"/><text x="510" y="218" text-anchor="middle" font-size="11">«route»</text><text x="510" y="236" text-anchor="middle" font-weight="bold">hello.routes</text><line x1="380" y1="246" x2="640" y2="246" stroke="#1f2933"/><text x="388" y="264" font-size="12">GET /api/hello</text>
+<rect x="380" y="320" width="260" height="76" fill="#ffffff" stroke="#1f2933"/><text x="510" y="338" text-anchor="middle" font-size="11">«controller»</text><text x="510" y="356" text-anchor="middle" font-weight="bold">HelloController</text><line x1="380" y1="366" x2="640" y2="366" stroke="#1f2933"/><text x="388" y="384" font-size="12">+ getHello(req, res): void</text>
+<rect x="380" y="450" width="260" height="76" fill="#ffffff" stroke="#1f2933"/><text x="510" y="468" text-anchor="middle" font-size="11">«interface»</text><text x="510" y="486" text-anchor="middle" font-weight="bold">IHelloService</text><line x1="380" y1="496" x2="640" y2="496" stroke="#1f2933"/><text x="388" y="514" font-size="12">+ getHello(): HelloDto</text>
+<rect x="380" y="580" width="260" height="76" fill="#ffffff" stroke="#1f2933"/><text x="510" y="598" text-anchor="middle" font-size="11">«service»</text><text x="510" y="616" text-anchor="middle" font-weight="bold">HelloService</text><line x1="380" y1="626" x2="640" y2="626" stroke="#1f2933"/><text x="388" y="644" font-size="12">+ getHello(): HelloDto</text>
+<rect x="720" y="450" width="220" height="76" fill="#ffffff" stroke="#1f2933"/><text x="830" y="468" text-anchor="middle" font-size="11">«dto»</text><text x="830" y="486" text-anchor="middle" font-weight="bold">HelloDto</text><line x1="720" y1="496" x2="940" y2="496" stroke="#1f2933"/><text x="728" y="514" font-size="12">+ message: string</text>
+<rect x="40" y="580" width="270" height="76" fill="#ffffff" stroke="#1f2933"/><text x="175" y="598" text-anchor="middle" font-size="11">«factory (not bound yet)»</text><text x="175" y="616" text-anchor="middle" font-weight="bold">createDatabase</text><line x1="40" y1="626" x2="310" y2="626" stroke="#1f2933"/><text x="48" y="644" font-size="12">+ createDatabase(filename): Knex</text>
+<polyline points="270,93 380,93" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="325" y="85" text-anchor="middle" font-size="11">calls</text>
+<polyline points="155,116 155,200" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="178" y="162" text-anchor="middle" font-size="11">calls</text>
+<polyline points="310,238 380,238" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="345" y="230" text-anchor="middle" font-size="11">mounts</text>
+<polyline points="510,276 510,320" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="545" y="302" text-anchor="middle" font-size="11">delegates</text>
+<polyline points="510,396 510,450" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="535" y="428" text-anchor="middle" font-size="11">injects</text>
+<polyline points="510,580 510,526" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#triangle)"/><text x="540" y="558" text-anchor="middle" font-size="11">realizes</text>
+<polyline points="640,488 720,488" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="680" y="480" text-anchor="middle" font-size="11">returns</text>
+<polyline points="640,108 680,108 680,618 640,618" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/><text x="702" y="240" text-anchor="middle" font-size="11">binds</text>
+<polyline points="680,358 640,358" fill="none" stroke="#1f2933" stroke-dasharray="6 4" marker-end="url(#open)"/>
+</svg>

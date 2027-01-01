@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a meta-repository for the **Erebus** project. It is not itself a buildable unit — it contains three independent sub-repositories (each with its own `.git`, not git submodules) plus shared design docs:
 
 - `erebus-app/` — React 19 + Vite + TypeScript frontend.
-- `erebus-api/` — Node.js + TypeScript backend (ES modules, currently just scaffolding — no source files yet beyond config).
+- `erebus-api/` — Node.js + TypeScript + Express backend (ES modules).
 - `erebus-engine/` — C/C++ project (identified by its `.gitignore`: CMake build dirs, `vcpkg_installed/`, compiled objects). No source files exist yet.
 - `docs/` — design references shared across sub-projects: the PRD, `docs/system-design.md` (how the three projects work together), one HLD per project, `docs/adrs/` (architecture decision records), `docs/user stories/` (currently empty), and `docs/sistema daemon/` (see below).
 
@@ -55,13 +55,19 @@ The root `.gitignore` excludes `docs/sistema daemon/`, so it does not exist in a
 
 Commands (run from `erebus-app/`):
 ```
-npm run dev       # start Vite dev server
+npm run dev        # start Vite dev server
 npm run build      # tsc -b && vite build
 npm run lint       # eslint .
 npm run preview    # preview production build
+npm test           # vitest run
+npm run test:watch # vitest
+npm run e2e        # cypress run (needs the dev server running)
+npm run e2e:open   # cypress open
 ```
 
 Stack notes:
+- Node.js 26 or later. If the Cypress binary is missing, run `npx cypress install`.
+- MVVM (ADR-007) with React Router 8 (`react-router`), Redux Toolkit, TanStack Query, styled-components, i18next, Axios and Zod. Vitest runs in jsdom; Cypress for E2E.
 - React 19 with the React Compiler enabled via Babel (`babel-plugin-react-compiler`) — impacts dev/build performance but is intentional; don't disable it to "fix" slow rebuilds without flagging it.
 - Build tooling is Vite 8 using the Rolldown-based toolchain (`@rolldown/plugin-babel`, `@vitejs/devtools-rolldown`) rather than the classic Rollup-based Vite.
 - TypeScript project is split: `tsconfig.app.json` (app code) and `tsconfig.node.json` (Vite config), referenced from the root `tsconfig.json`.
@@ -86,9 +92,23 @@ src/
 
 ## erebus-api (backend)
 
-- ES modules (`"type": "module"`), TypeScript `module: nodenext` / `target: esnext`.
-- No test runner configured yet (`npm test` is a placeholder that exits 1).
-- `nodemon` is a dependency, implying `nodemon` (not `tsc --watch`) is the intended dev-loop runner once an entry point exists.
+Commands (run from `erebus-api/`):
+```
+npm run dev        # nodemon: compile and start, restarting on changes in src/
+npm run build      # type check src and tests, then compile src/ into dist/
+npm start          # run the compiled API
+npm run lint       # oxlint --deny-warnings
+npm test           # vitest run
+npm run test:watch # vitest
+```
+
+Stack notes:
+- Node.js 26 or later. ES modules (`"type": "module"`), TypeScript 7 with `module: nodenext` / `target: esnext`; relative imports use the `.js` extension.
+- Express 5, InversifyJS (decorators), Knex with SQLite (`better-sqlite3`), Vitest.
+- Linted with Oxlint and its type-aware rules; `typescript-eslint` does not support TypeScript 7.
+- `PORT` sets the port (default 3000). `GET /api/hello` is the only endpoint.
+
+Source layout: MVC + Clean Architecture (ADR-006) in `src/` (`routes/`, `controllers/`, `services/`, `repositories/`, `dtos/`, `database/`, `container/`, `config/`). Tests live in `tests/unit/` (mirrors `src/`, `*.test.ts`) and `tests/integration/[domain]/` (`*.spec.ts`).
 
 ## erebus-engine
 
