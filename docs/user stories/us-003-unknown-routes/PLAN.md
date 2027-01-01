@@ -164,7 +164,9 @@ All in Vitest, beside the code, London style.
 
 | Activity | Agent / skill | Model | Input tokens | Output tokens | Duration | Approx. cost (USD) |
 | -------- | ------------- | ----- | ------------ | ------------- | -------- | ------------------ |
-| Card reading, interview, branches and PLAN (figures collected before writing this document) | lead-engineer | claude-sonnet-5-6 | 3,516,705 | 51,737 | 16 min (includes waiting for answers) | 1.45 |
-| **Total** | | | 3,516,705 | 51,737 | 16 min | 1.45 |
+| Card reading, interview, branches and PLAN (up to the writing of this document) | lead-engineer | claude-sonnet-5-6 | 1,065,459 | 18,051 | 3 min | 0.61 |
+| **Total** | | | 1,065,459 | 18,051 | 3 min | 0.61 |
+
+The first version of this table was measured from another session's transcript and was corrected on 2027-01-01.
 
 **Pricing source:** claude-api skill price table (cached 2026-12-10), as recorded in the US-001 PLAN: claude-sonnet-5-6 at USD 2 input, 10 output, 0.10 cache read per million tokens; cache writes at 1.25x (5 min) and 2x (1 h) the input rate.
