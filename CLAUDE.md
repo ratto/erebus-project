@@ -123,7 +123,7 @@ Each project (`erebus-app`, `erebus-api` and `erebus-engine`) has its own GitHub
 - `release` — staging code, being prepared to go to production.
 - `develop` — development code, may be highly unstable.
 
-**NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release`, `develop` OR `stage`, IN ANY REPOSITORY.** Agents may only open pull requests targeting them.
+**NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release` OR `develop`, IN ANY REPOSITORY.** Agents may only open pull requests targeting them.
 
 ### Branch lifecycle
 
@@ -139,11 +139,18 @@ Branches are named `[type]/[slug]`, with type `feature`, `bugfix`, `chore`, `doc
 
 ### erebus-project (root repository)
 
-The root repository has only two main branches, `main` and `stage`, and one flow for every type of work (feature, bug, chore, docs, test or any other):
+The root repository has a single main branch, `main`, and one flow for every type of work (feature, bug, chore, docs, test or any other):
 
 1. Create the branch from `main`.
-2. Open the PR to `stage`.
-3. The human then opens the PR from `stage` to `main`.
+2. Commit and push on that branch. **NEVER COMMIT OR PUSH TO `main`.**
+3. At the end of the task, the agent opens the PR to `main`, without asking first.
+4. The human reviews and merges it.
+
+"End of the task" means:
+
+- **Development cycle:** `feature-review` opens the PR from the review branch when it approves the merge. Earlier steps don't open one.
+- **Bug cycle:** `qa-engineer` opens it when its report approves the fix.
+- **Any other task, including a standalone skill run:** whoever finishes it opens it.
 
 `release` and `develop` are not part of this flow: where a rule or skill uses those branches, it means the three projects above.
 
@@ -214,7 +221,7 @@ Your role is to orchestrate agents that cooperate to deliver a new increment.
 | 2. Plan the development and create the branches of the affected projects | `lead-engineer` | `PLAN.md`, diagrams and branches | Project labels set; moved to **On Ready** |
 | 3. Implement | `frontend-developer`, `backend-developer` | Code, tests and development reports | Moved from **On Ready** to **Doing** |
 | 4. Assure quality: write E2E tests (when applicable) and verify the tests | `qa-engineer`, in a new agent | E2E tests and QA report | Stays in **Doing** |
-| 5. Verify all the work and validate the merge into `develop` (`stage` in `erebus-project`) | `feature-review` | Merge review report | Moved to **Done** when the merge is clean |
+| 5. Verify all the work and validate the merge into `develop` (`main` in `erebus-project`) | `feature-review` | Merge review report | Moved to **Done** when the merge is clean |
 
 ```mermaid
 graph TD
@@ -252,12 +259,12 @@ graph TD
 
 ### Bug cycle
 
-`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test; then `qa-engineer`, in a new agent, writes a regression E2E test (when applicable), verifies the tests and writes the QA report. The card stays in **Doing**. A `REJECTED` verdict sends the work back to the developers, as in [QA rejection](#qa-rejection). Everything after an approving report is human: testing, the PR to `main` (to `stage` in `erebus-project`) and the later merges. `feature-review` is not part of it.
+`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test; then `qa-engineer`, in a new agent, writes a regression E2E test (when applicable), verifies the tests and writes the QA report. The card stays in **Doing**. A `REJECTED` verdict sends the work back to the developers, as in [QA rejection](#qa-rejection). Everything after an approving report is human: testing, the PR to `main` and the later merges. The exception is the `erebus-project` PR, which [`qa-engineer` opens](#erebus-project-root-repository) with the approving report. `feature-review` is not part of it.
 
 ### After Done (human only)
 
 1. Validates the increment using the checklist on the Trello card.
-2. Opens a PR from the branch to `release`, resolving any merge conflicts first. In `erebus-project`, the PR goes to `stage`, and then from `stage` to `main`.
+2. Opens a PR from the branch to `release`, resolving any merge conflicts first. In `erebus-project`, the PR to `main` is already open: the human reviews and merges it.
 3. Tests the version in `release`: the block of increments delivered.
 4. Once verified (`verify`) and validated (`garbage-collector`), takes the new minor version to `main`, which deploys it.
 

@@ -249,11 +249,11 @@ Project skills (all but `architecture`) record model, tokens, duration and appro
 | Bug | `main` | `main` |
 | Chore, docs, test | `release` | `release` |
 
-This repository has its own path: branch from `main`, open a PR to `stage`, and the human takes it from `stage` to `main`.
+This repository has its own path, with `main` as its only main branch: branch from `main`, and at the end of the task the agent opens a PR to `main` for the human to review and merge.
 
 Branch names follow `type/slug` (`feature`, `bugfix`, `chore`, `docs`, `test`), and each project is versioned on its own as `major.minor.patch`.
 
-> ⚠️ **The one commandment:** agents never commit, push or merge directly into `main`, `release`, `develop` or `stage`. They only open pull requests.
+> ⚠️ **The one commandment:** agents never commit, push or merge directly into `main`, `release` or `develop`. They only open pull requests.
 
 ---
 

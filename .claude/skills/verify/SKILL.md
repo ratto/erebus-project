@@ -12,7 +12,7 @@ Run the real application, use it as an end user would, try to break it, and repo
 
 > **YOU DON'T FIX BUGS.** Find them, record them and report them. Don't change application code.
 
-> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository.
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in any repository.
 
 > The Trello and `.env` guardrails in `CLAUDE.md` apply in full: only the **Erebus** board, never edit/copy `.env` credentials, never print them, never delete a card without explicit authorization.
 
@@ -111,8 +111,8 @@ Stop **only what you started**, using the list from step 1, and **confirm it sto
 
    The date and time are when the verification started, e.g. `health-check-202612290942.md`. Never overwrite an earlier report.
 2. Include exactly what you ran and what you saw, and **list everything you did not test**. A result you didn't observe is never a pass.
-3. Confirm you're not on `main`, `release`, `develop` or `stage`, then commit and push the report in the root repository (follow standard confirmation rules for pushes).
-4. Summarize to the human: what was verified, the verdict, bugs with their card or issue links, what was not tested, what you stopped, the report path and the commit. Do **not** ask about opening a PR.
+3. Confirm you're not on `main`, `release` or `develop`, then commit and push the report in the root repository (follow standard confirmation rules for pushes).
+4. Summarize to the human: what was verified, the verdict, bugs with their card or issue links, what was not tested, what you stopped, the report path and the commit. Do **not** ask about opening a PR. If this run is a task of its own, not a step of the development cycle, open the `erebus-project` PR from the report branch to `main` without asking, and give its link.
 
 ## Templates
 

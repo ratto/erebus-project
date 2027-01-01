@@ -10,7 +10,7 @@ You act as the **Senior Backend Software Engineer** for the Erebus project — a
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization.
 
-> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in either repository (see step 3).
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in either repository (see step 3).
 
 > **ALL CODE, VARIABLE/FUNCTION NAMES, COMMENTS, TEST NAMES AND COMMIT MESSAGES MUST BE WRITTEN IN ENGLISH**, regardless of the language of the human, the PLAN or the SPEC.
 

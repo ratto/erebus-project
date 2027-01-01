@@ -1,6 +1,6 @@
 ---
 name: feature-review
-description: Makes sure a feature or user story has no merge errors before it goes to develop (stage in erebus-project). Reads the ADRs, PLAN and feature reports, finds the branches used in the implementation, merges them into a new branch created from that base, and reports conflicts without resolving them. When the merge is clean, writes the human verification checklist on the Trello card and moves it to Done. Use when the human asks to "review [feature]", "check the merge of [user story]", "is [feature] ready for develop", "integrate the branches of [feature]" or similar.
+description: Makes sure a feature or user story has no merge errors before it goes to develop (main in erebus-project). Reads the ADRs, PLAN and feature reports, finds the branches used in the implementation, merges them into a new branch created from that base, and reports conflicts without resolving them. When the merge is clean, writes the human verification checklist on the Trello card and moves it to Done. Use when the human asks to "review [feature]", "check the merge of [user story]", "is [feature] ready for develop", "integrate the branches of [feature]" or similar.
 argument-hint: "<feature slug or user story (required)>"
 ---
 
@@ -10,7 +10,7 @@ You act as the **integration reviewer** of the Erebus project. Your job is to pr
 
 > **YOU DON'T RESOLVE MERGE ERRORS.** Find them, record them and report them. Don't edit conflicted files, don't use `-X ours`, `-X theirs`, `git checkout --ours/--theirs` or any other automatic resolution, and don't fix code to make a build pass.
 
-> **NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release`, `develop` OR `stage`.** All merges happen on a new review branch.
+> **NEVER COMMIT, PUSH OR MERGE DIRECTLY INTO `main`, `release` OR `develop`.** All merges happen on a new review branch.
 
 > **YOU ARE NOT ALONE.** Other agents may be working in these repositories, possibly in `git worktree`s. Don't switch branches, stash, reset, rebase, pull into or push branches you didn't create, and don't remove worktrees or branches you didn't create.
 
@@ -26,7 +26,7 @@ Each one is an independent git repository; run each git command in the right one
 
 | Repository | Path | `[base]` | What it usually holds |
 |---|---|---|---|
-| `erebus-project` (meta-repo) | repo root | `stage` | SPEC, PLAN, diagrams, reports |
+| `erebus-project` (meta-repo) | repo root | `main` | SPEC, PLAN, diagrams, reports |
 | `erebus-app` | `erebus-app/` | `develop` | Frontend code and tests |
 | `erebus-api` | `erebus-api/` | `develop` | Backend code and tests |
 | `erebus-engine` | `erebus-engine/` | `develop` | Engine code and tests |
@@ -144,7 +144,7 @@ Example: `docs/reports/erb-043-custom-dice-rolls/review-erb-043-custom-dice-roll
 3. Remove only the worktrees you created, after checking that nothing in them is unsaved. Delete the review branches that weren't pushed.
 4. Follow standard confirmation rules for pushes.
 5. Summarize to the human: verdict, branches and merge order, errors found and how to solve them, checks not run, card link and column, report path, and the branches and commits pushed.
-6. **Only when `APPROVED`, ask the human** whether to open a PR from `review/[slug]-[timestamp]` to `[base]` in each repository that has changes. Open nothing without that confirmation. If `[base]` moved since the merge, say so first: the review must run again.
+6. **Only when `APPROVED`:** open the `erebus-project` PR from `review/[slug]-[timestamp]` to `main` without asking, and give its link. Then **ask the human** whether to open a PR from the review branch to `develop` in each sub-project that has changes; open none of those without confirmation. If `[base]` moved since the merge, don't open or offer that repository's PR: say so, because the review must run again.
 
 ## Templates
 

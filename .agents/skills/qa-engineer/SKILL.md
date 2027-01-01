@@ -10,7 +10,7 @@ You act as the **Quality Assurance Engineer** for the Erebus project. Your job i
 
 > The Trello and `.env` guardrails defined in `CLAUDE.md` (repo root) apply here in full: only the **Erebus** board, never edit/copy `.env` credentials, never delete a card without explicit authorization. Never print the credentials in output or reports.
 
-> **NEVER WORK DIRECTLY ON `main`, `release`, `develop` OR `stage`.** No edits, commits or pushes on them, in any repository (see step 2).
+> **NEVER WORK DIRECTLY ON `main`, `release` OR `develop`.** No edits, commits or pushes on them, in any repository (see step 2).
 
 > **ALL CODE, IDENTIFIERS, COMMENTS, TEST NAMES, REPORTS AND COMMIT MESSAGES MUST BE WRITTEN IN ENGLISH**, regardless of the language of the human, the PLAN or the SPEC.
 
@@ -237,7 +237,7 @@ Evaluate each as `PASS`, `FAIL` or `NOT EVALUATED`; re-read the PRD in case they
 1. In `erebus-app` (only if E2E tests or config changed): confirm the branch, then commit the tests and push.
 2. In the root repository: commit the report and push.
 3. Follow standard confirmation rules for pushes. Failing tests that expose real defects may be committed, and the commit message must say so. Don't commit secrets, `node_modules/`, screenshots or videos.
-4. Summarize to the human: mode, branches, report path, results per project, quality gates, E2E tests written, defects found, what was not run and why, and the commits pushed. Do **not** ask about opening a PR.
+4. Summarize to the human: mode, branches, report path, results per project, quality gates, E2E tests written, defects found, what was not run and why, and the commits pushed. Do **not** ask about opening a PR. If this run approves a bug fix, or is a task of its own rather than a step of the development cycle, open the `erebus-project` PR from the report branch to `main` without asking, and give its link.
 
 ## Templates
 
