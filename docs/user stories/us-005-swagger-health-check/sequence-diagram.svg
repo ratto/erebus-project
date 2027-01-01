@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#222"/></marker></defs>
+<rect width="1000" height="560" fill="#fff"/>
+<text x="500" y="28" text-anchor="middle" fill="#111" font-size="17" font-weight="bold">Health Check and documentation (sequence diagram)</text>
+<rect x="15" y="50" width="150" height="34" fill="#f7f7f7" stroke="#222"/>
+<text x="90" y="72" text-anchor="middle" fill="#111" font-weight="bold">Client / browser</text>
+<line x1="90" y1="84" x2="90" y2="535" stroke="#222" stroke-dasharray="6 4" />
+<rect x="215" y="50" width="150" height="34" fill="#f7f7f7" stroke="#222"/>
+<text x="290" y="72" text-anchor="middle" fill="#111" font-weight="bold">Express app</text>
+<line x1="290" y1="84" x2="290" y2="535" stroke="#222" stroke-dasharray="6 4" />
+<rect x="415" y="50" width="150" height="34" fill="#f7f7f7" stroke="#222"/>
+<text x="490" y="72" text-anchor="middle" fill="#111" font-weight="bold">HealthController</text>
+<line x1="490" y1="84" x2="490" y2="535" stroke="#222" stroke-dasharray="6 4" />
+<rect x="615" y="50" width="150" height="34" fill="#f7f7f7" stroke="#222"/>
+<text x="690" y="72" text-anchor="middle" fill="#111" font-weight="bold">HealthService</text>
+<line x1="690" y1="84" x2="690" y2="535" stroke="#222" stroke-dasharray="6 4" />
+<rect x="825" y="50" width="150" height="34" fill="#f7f7f7" stroke="#222"/>
+<text x="900" y="72" text-anchor="middle" fill="#111" font-weight="bold">Docs router</text>
+<line x1="900" y1="84" x2="900" y2="535" stroke="#222" stroke-dasharray="6 4" />
+<line x1="90" y1="125" x2="290" y2="125" stroke="#222"  marker-end="url(#a)"/>
+<text x="190" y="119" text-anchor="middle" fill="#111" font-size="12">GET /api/health</text>
+<line x1="290" y1="155" x2="490" y2="155" stroke="#222"  marker-end="url(#a)"/>
+<text x="390" y="149" text-anchor="middle" fill="#111" font-size="12">getHealth(req, res)</text>
+<line x1="490" y1="185" x2="690" y2="185" stroke="#222"  marker-end="url(#a)"/>
+<text x="590" y="179" text-anchor="middle" fill="#111" font-size="12">getHealth()</text>
+<line x1="690" y1="215" x2="490" y2="215" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="590" y="209" text-anchor="middle" fill="#111" font-size="12">HealthDto</text>
+<line x1="490" y1="245" x2="90" y2="245" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="290" y="239" text-anchor="middle" fill="#111" font-size="12">200 { message }</text>
+<line x1="15" y1="270" x2="985" y2="270" stroke="#222" stroke-dasharray="6 4" />
+<text x="90" y="288" text-anchor="middle" fill="#111" font-style="italic">Documentation</text>
+<line x1="90" y1="320" x2="900" y2="320" stroke="#222"  marker-end="url(#a)"/>
+<text x="495" y="314" text-anchor="middle" fill="#111" font-size="12">GET /api/docs</text>
+<line x1="900" y1="350" x2="90" y2="350" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="495" y="344" text-anchor="middle" fill="#111" font-size="12">301 /api/docs/</text>
+<line x1="90" y1="385" x2="900" y2="385" stroke="#222"  marker-end="url(#a)"/>
+<text x="495" y="379" text-anchor="middle" fill="#111" font-size="12">GET /api/docs/ and assets</text>
+<line x1="900" y1="415" x2="90" y2="415" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="495" y="409" text-anchor="middle" fill="#111" font-size="12">200 Swagger UI with the document</text>
+<line x1="90" y1="450" x2="900" y2="450" stroke="#222"  marker-end="url(#a)"/>
+<text x="495" y="444" text-anchor="middle" fill="#111" font-size="12">GET /api/docs/openapi.json</text>
+<line x1="900" y1="480" x2="90" y2="480" stroke="#222" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="495" y="474" text-anchor="middle" fill="#111" font-size="12">200 OpenAPI 3.1 document</text>
+<line x1="90" y1="515" x2="290" y2="515" stroke="#222"  marker-end="url(#a)"/>
+<text x="190" y="509" text-anchor="middle" fill="#111" font-size="12">Try it out: GET /api/health</text>
+</svg>

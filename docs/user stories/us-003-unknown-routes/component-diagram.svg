@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="system-ui, sans-serif" font-size="13" fill="#1a1a1a">
+  <title>US-003 component diagram: error handling of the erebus-app router</title>
+  <defs>
+    <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0 L10 5 L0 10" fill="none" stroke="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="900" height="430" fill="#ffffff"/>
+
+  <g fill="none" stroke="#1a1a1a">
+    <rect x="30" y="30" width="250" height="90"/>
+    <rect x="30" y="200" width="250" height="80"/>
+    <rect x="340" y="30" width="230" height="90"/>
+    <rect x="340" y="200" width="230" height="80"/>
+    <rect x="640" y="30" width="230" height="90"/>
+    <rect x="640" y="200" width="230" height="80" stroke-dasharray="6 4"/>
+  </g>
+
+  <g text-anchor="middle">
+    <text x="155" y="55">«router, changed»</text>
+    <text x="155" y="77" font-weight="bold">APP_ROUTES root (no path)</text>
+    <text x="155" y="99">ErrorBoundary: ErrorPage</text>
+
+    <text x="155" y="225">«view, existing»</text>
+    <text x="155" y="247" font-weight="bold">HomePage</text>
+    <text x="155" y="267">path: /</text>
+
+    <text x="455" y="55">«view, new»</text>
+    <text x="455" y="77" font-weight="bold">ErrorPage</text>
+    <text x="455" y="99">link: a href="/"</text>
+
+    <text x="455" y="225">«domain hook, new»</text>
+    <text x="455" y="247" font-weight="bold">useRouteErrorKind</text>
+    <text x="455" y="267">kind: notFound | unexpected</text>
+
+    <text x="755" y="55">«existing»</text>
+    <text x="755" y="77" font-weight="bold">AppProviders</text>
+    <text x="755" y="99">theme, i18n</text>
+
+    <text x="755" y="225">«library»</text>
+    <text x="755" y="247" font-weight="bold">react-router</text>
+    <text x="755" y="267">useRouteError, isRouteErrorResponse</text>
+  </g>
+
+  <g stroke="#1a1a1a" fill="none">
+    <path d="M155 120 V200" marker-end="url(#dep)"/>
+    <path d="M280 75 H340" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+    <path d="M570 75 H640" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+    <path d="M455 120 V200" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+    <path d="M570 240 H640" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  </g>
+  <g font-size="12">
+    <text x="163" y="165">children</text>
+    <text x="282" y="65">renders</text>
+    <text x="588" y="65">uses</text>
+    <text x="463" y="165">uses</text>
+    <text x="590" y="230">uses</text>
+  </g>
+
+  <g fill="none" stroke="#1a1a1a">
+    <path d="M30 320 H870 V400 H30 Z"/>
+  </g>
+  <text x="45" y="345" font-weight="bold">When ErrorPage is rendered</text>
+  <text x="45" y="368">Unmatched URL: React Router assigns a 404 error response to the root route (kind: notFound).</text>
+  <text x="45" y="388">A child page throws while rendering: the error bubbles to the root route (kind: unexpected).</text>
+</svg>

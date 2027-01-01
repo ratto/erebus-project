@@ -73,6 +73,8 @@ Record the branch and commit hash of every repository tested.
 4. `docs/hld-erebus-app.md`, `docs/prd-erebus-ecosystem.md` (quality gates) and the relevant ADRs.
 5. For Sistema Daemon rules, the catalog in `docs/sistema daemon/json/` (start from `index.json`) - expected values in assertions come from there, preserving the divergences documented in `docs/sistema daemon/json/meta/source-divergences.json`.
 
+**Bug** (card with the `Bug` label): there is no SPEC. The card is the source of the intent, and its repro steps and expected result are the use case. In F3, write a regression test in `regression/` that reproduces the card, plus the edge cases of the fix.
+
 If something essential is missing (no card, no PLAN), tell the human and ask how to proceed.
 
 ### F2. Validate the developers' tests
@@ -105,7 +107,7 @@ Run every suite relevant to the feature (see [Running the tests](#running-the-te
 
 A failure in a test you just wrote: first find out whether the test or the application is wrong. Fix the test if it is wrong; otherwise keep it failing and report the defect.
 
-For every defect, find out **where it comes from**: run the same check against the base branch (`origin/release`) in a temporary worktree.
+For every defect, find out **where it comes from**: run the same check against the base branch of the increment in a temporary worktree: `origin/release`, or `origin/main` for a bug (the PLAN records the base).
 
 - **Caused by this increment** (passes on the base, or covers behavior the increment adds or changes): the verdict is `REJECTED` and the work goes back to the developers. After the fix, run again and write a new version of the report.
 - **Unrelated to this increment** (also happens on the base): it doesn't reject the increment. Search every list of the Erebus board, including archived cards, and the GitHub issues of the repositories (`gh issue list --repo ratto/[repository] --state all --search "[terms]"`). Link what exists. For **each** bug without a record, suggest opening a bug card in **Backlog** and create it only if the human agrees, with the `Bug` label and the project labels.

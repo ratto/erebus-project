@@ -106,9 +106,10 @@ Stack notes:
 - Node.js 26 or later. ES modules (`"type": "module"`), TypeScript 7 with `module: nodenext` / `target: esnext`; relative imports use the `.js` extension.
 - Express 5, InversifyJS (decorators), Knex with SQLite (`better-sqlite3`), Vitest.
 - Linted with Oxlint and its type-aware rules; `typescript-eslint` does not support TypeScript 7.
-- `PORT` sets the port (default 3000). `GET /api/hello` is the only endpoint.
+- `PORT` sets the port (default 3000). `GET /api/health` is the only endpoint; Swagger UI is served at `/api/docs` and the OpenAPI document at `/api/docs/openapi.json`.
+- **Every new or changed public endpoint is documented in `src/docs/` in the same increment; `npm test` fails when the routes and the OpenAPI document disagree.**
 
-Source layout: MVC + Clean Architecture (ADR-006) in `src/` (`routes/`, `controllers/`, `services/`, `repositories/`, `dtos/`, `database/`, `container/`, `config/`). Tests live in `tests/unit/` (mirrors `src/`, `*.test.ts`) and `tests/integration/[domain]/` (`*.spec.ts`).
+Source layout: MVC + Clean Architecture (ADR-006) in `src/` (`routes/`, `controllers/`, `services/`, `repositories/`, `dtos/`, `docs/` (OpenAPI document), `database/`, `container/`, `config/`). Tests live in `tests/unit/` (mirrors `src/`, `*.test.ts`) and `tests/integration/[domain]/` (`*.spec.ts`).
 
 ## erebus-engine
 
@@ -131,7 +132,7 @@ In `erebus-app`, `erebus-api` and `erebus-engine`:
 | Work type | Create the new branch from | Open the PR to | Notes |
 |---|---|---|---|
 | Feature | `release` | `develop` | |
-| Bug | `main` | `main` | Agents plan and implement. The human tests, opens the PR and does the later merges. |
+| Bug | `main` | `main` | Agents plan, implement and assure quality. The human tests, opens the PR and does the later merges. |
 | Other (chore, docs, test, ...) | `release` | `release` | |
 
 Branches are named `[type]/[slug]`, with type `feature`, `bugfix`, `chore`, `docs` or `test`, and use the same name in every repository the work touches. `lead-engineer` creates them.
@@ -251,7 +252,7 @@ graph TD
 
 ### Bug cycle
 
-`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test. Everything after that is human: testing, the PR to `main` (to `stage` in `erebus-project`) and the later merges. `qa-engineer` and `feature-review` are not part of it.
+`lead-engineer` plans from the bug card (no SPEC needed) and creates the branches from `main`; the developers implement and test; then `qa-engineer`, in a new agent, writes a regression E2E test (when applicable), verifies the tests and writes the QA report. The card stays in **Doing**. A `REJECTED` verdict sends the work back to the developers, as in [QA rejection](#qa-rejection). Everything after an approving report is human: testing, the PR to `main` (to `stage` in `erebus-project`) and the later merges. `feature-review` is not part of it.
 
 ### After Done (human only)
 
