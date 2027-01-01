@@ -106,9 +106,10 @@ Stack notes:
 - Node.js 26 or later. ES modules (`"type": "module"`), TypeScript 7 with `module: nodenext` / `target: esnext`; relative imports use the `.js` extension.
 - Express 5, InversifyJS (decorators), Knex with SQLite (`better-sqlite3`), Vitest.
 - Linted with Oxlint and its type-aware rules; `typescript-eslint` does not support TypeScript 7.
-- `PORT` sets the port (default 3000). `GET /api/hello` is the only endpoint.
+- `PORT` sets the port (default 3000). `GET /api/health` is the only endpoint; Swagger UI is served at `/api/docs` and the OpenAPI document at `/api/docs/openapi.json`.
+- **Every new or changed public endpoint is documented in `src/docs/` in the same increment; `npm test` fails when the routes and the OpenAPI document disagree.**
 
-Source layout: MVC + Clean Architecture (ADR-006) in `src/` (`routes/`, `controllers/`, `services/`, `repositories/`, `dtos/`, `database/`, `container/`, `config/`). Tests live in `tests/unit/` (mirrors `src/`, `*.test.ts`) and `tests/integration/[domain]/` (`*.spec.ts`).
+Source layout: MVC + Clean Architecture (ADR-006) in `src/` (`routes/`, `controllers/`, `services/`, `repositories/`, `dtos/`, `docs/` (OpenAPI document), `database/`, `container/`, `config/`). Tests live in `tests/unit/` (mirrors `src/`, `*.test.ts`) and `tests/integration/[domain]/` (`*.spec.ts`).
 
 ## erebus-engine
 
