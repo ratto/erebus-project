@@ -185,6 +185,7 @@ What keeps the load low: a small catalog, whole-category responses, client-side 
 | Public API | No barrier for the community | Exposed to abuse | [005](adrs/ADR-005-public-api-no-authentication.md) |
 | API in MVC + Clean Architecture | Testable, familiar | Different style from the engine | [006](adrs/ADR-006-api-mvc-clean-architecture-with-di.md) |
 | App in MVVM with factories | API can be mocked at the Gateways | Extra structure to maintain | [007](adrs/ADR-007-app-mvvm-factory-pattern.md) |
+| API documented by an OpenAPI document in TypeScript | Typed, public, checked against the routes by a test | Schemas repeat the DTOs by hand | [008](adrs/ADR-008-api-openapi-document-in-typescript.md) |
 
 ADRs 001, 003, 004 and 005 depend on each other. Accounts or server-side characters would reopen 003, 004 and 005 together; more than one API instance would reopen 001 and 003.
 

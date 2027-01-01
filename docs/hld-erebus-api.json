@@ -2,8 +2,8 @@
   "meta": {
     "system": "Erebus API (Backend Service)",
     "hld_owner": "Pedro Paixão",
-    "version": "1.2",
-    "date": "2026-12-14"
+    "version": "1.3",
+    "date": "2027-01-01"
   },
   "objective": {
     "technical_goal": "Deliver a REST service (Node.js + TypeScript, ES modules) that exposes the read-only Sistema Daemon catalog (weapons, skills, spells, upgrades) backed by an embedded SQLite database, and acts as the host process for erebus-engine, resolving catalog data and forwarding rule simulations and calculations to the engine through an in-process native binding.",
@@ -20,6 +20,7 @@
   "architecture": {
     "topology_overview": "Layered backend following MVC combined with Clean Architecture: Controllers receive HTTP requests, delegate to Services, which contain application logic and orchestrate either catalog reads (via Repositories) or simulation requests (via the Engine Client). Dependency injection/inversion is handled by InversifyJS. No hexagonal/ports-and-adapters architecture is applied on the erebus-api side; it consumes erebus-engine's Node Native Adapter as a regular infrastructure-layer dependency within the same Clean Architecture layering.",
     "technologies": [
+      "swagger-ui-express (Swagger UI over an OpenAPI 3.1 document in typed TypeScript)",
       "Node.js",
       "TypeScript 7 (ES modules, module: nodenext, target: esnext)",
       "Express.js",
@@ -33,6 +34,7 @@
     ],
     "deployment": "cloud",
     "patterns": [
+      "Every new or changed public endpoint is documented in src/docs/ in the same increment; a test enforces it",
       "MVC + Clean Architecture",
       "Dependency injection via InversifyJS",
       "Controller -> Service -> Repository flow (catalog reads)",
@@ -85,6 +87,17 @@
       ]
     },
     {
+      "name": "API Documentation",
+      "responsibilities": [
+        "Describe every public endpoint in an OpenAPI document and serve it with Swagger UI",
+        "Every new or changed public endpoint is documented in src/docs/ in the same increment; npm test fails when the routes and the OpenAPI document disagree."
+      ],
+      "dependencies": [
+        "openapi-types",
+        "swagger-ui-express"
+      ]
+    },
+    {
       "name": "Inversify Container",
       "responsibilities": [
         "Resolve and wire dependencies between Controllers, Services, Repositories and the Engine Client"
@@ -130,6 +143,20 @@
     "source_of_truth": "The embedded SQLite database is the source of truth for all catalog entities"
   },
   "interfaces": [
+    {
+      "name": "Health Check GET /api/health (database and engine are not checked)",
+      "kind": "api",
+      "protocol": "REST/JSON",
+      "exposure": "external",
+      "sla_limits": "p95 < 150 ms"
+    },
+    {
+      "name": "API documentation GET /api/docs and GET /api/docs/openapi.json",
+      "kind": "documentation",
+      "protocol": "HTML and JSON (OpenAPI 3.1)",
+      "exposure": "external",
+      "sla_limits": "None defined"
+    },
     {
       "name": "Catalog GET endpoints (skills, enhancements, magics, melee weapons, ranged weapons, firearms, defensive equipment)",
       "kind": "api",
@@ -223,7 +250,8 @@
       "ADR-003: embedded, read-only SQLite as the catalog database",
       "ADR-004: no server-side persistence of custom or transient data",
       "ADR-005: public API with no authentication",
-      "ADR-006: MVC with Clean Architecture, wired via InversifyJS"
+      "ADR-006: MVC with Clean Architecture, wired via InversifyJS",
+      "ADR-008: OpenAPI document written in TypeScript, served by Swagger UI"
     ],
     "pending_decisions": [
       "Final hosting environment (Netlify or AWS)",
